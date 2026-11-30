@@ -706,7 +706,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex flex-col items-center justify-between gap-4 pt-7 text-xs text-slate-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} TracklyCRM. All rights reserved.</p>
+            <p>© TracklyCRM. All rights reserved.</p>
             <div className="flex gap-6">
               <a href="#" className="hover:text-white">Privacy Policy</a>
               <a href="#" className="hover:text-white">Terms of Service</a>

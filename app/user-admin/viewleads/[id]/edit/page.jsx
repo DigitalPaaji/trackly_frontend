@@ -32,6 +32,8 @@ import {
   FiUserCheck,
   FiActivity,
 } from "react-icons/fi";
+import { useSelector } from "react-redux";
+import FollowUp from "@/components/LeadsFol/FollowUp";
 
 // Supported field types
 const ALLOWED_TYPES = [
@@ -151,7 +153,7 @@ const buildLeadFormData = (fields, leadFields = {}) => {
 const Page = () => {
   const { id } = useParams();
   const router = useRouter();
-
+    const { subUser } = useSelector((state) => state.subUser);
   const [lead, setLead] = useState(null);
   const [allFields, setAllFields] = useState([]);
   const [formData, setFormData] = useState({});
@@ -717,13 +719,16 @@ const Page = () => {
     );
   }
 
-  const statusOptions = ["new", "read", "archived"];
+  const statusOptions = ["new", "contacted", "interested", "converted", "lost"];
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-7 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
 
-        {/* Header */}
+  
+{subUser?.permissions?.includes("FollowUp") && <FollowUp   leadId={id} />}
+
+
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
 
           <div>
@@ -783,7 +788,7 @@ const Page = () => {
           </div>
         </div>
 
-        {/* Main Form */}
+         
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
 
           {/* Dynamic Fields */}

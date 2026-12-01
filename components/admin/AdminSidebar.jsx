@@ -27,6 +27,7 @@ import { base_url } from "../utils";
 import { FaUserFriends } from "react-icons/fa";
 import { GrTableAdd } from "react-icons/gr";
 import { AiOutlineFolderView } from "react-icons/ai";
+import { MdUpcoming } from "react-icons/md";
 
 
 
@@ -80,12 +81,16 @@ const AdminSidebar = () => {
           path: "/admin/createleads",
         },
 
- {
+         {
           name: "View Leads",
           icon: AiOutlineFolderView,
           path: "/admin/viewleads",
         },
-
+         {
+          name: "Follow ups",
+          icon: MdUpcoming,
+          path: "/admin/followups",
+        }
         // {
         //   name: "Create Admin",
         //   icon: FiUserPlus,
@@ -142,11 +147,11 @@ const AdminSidebar = () => {
       setLoggingOut(true);
 
       await axios.get(
-        `${base_url}/super-admin/auth/logout`,
+        `${base_url}/admin/auth/logout`,
         { withCredentials: true }
       );
 
-      dispatch(RemoveSuperAdmin());
+      // dispatch(RemoveSuperAdmin());
       router.replace("/login");
     } catch (error) {
       console.error("Logout failed:", error);

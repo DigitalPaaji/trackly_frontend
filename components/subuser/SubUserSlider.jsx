@@ -28,6 +28,7 @@ import { FaUserFriends } from "react-icons/fa";
 import { IoIosPricetags } from "react-icons/io";
 import { GrTableAdd } from "react-icons/gr";
 import { AiOutlineFolderView } from "react-icons/ai";
+import { MdUpcoming } from "react-icons/md";
 
 
 
@@ -63,6 +64,11 @@ const SubUserSlider = () => {
           name: "View Leads",
           icon: AiOutlineFolderView,
           path: "/user-admin/viewleads",
+        }: null,
+         subUser?.permissions?.includes("FollowUp")?  {
+          name: "Follow ups",
+          icon: MdUpcoming,
+          path: "/user-admin/followups",
         }: null,
 
 
@@ -148,7 +154,7 @@ const SubUserSlider = () => {
       setLoggingOut(true);
 
       await axios.get(
-        `${base_url}/super-admin/auth/logout`,
+        `${base_url}/subuser/auth/logout`,
         { withCredentials: true }
       );
 

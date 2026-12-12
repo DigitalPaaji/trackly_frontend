@@ -43,12 +43,12 @@ const Subpage = () => {
     try {
       setLoading(true);
 
-      const response = await axios.get(`${base_url}/subuser/auth/get`, {
+      const response = await axios.get(`${base_url}/admin/subuser/getall`, {
         withCredentials: true,
       });
 
       if (response.data.success) {
-        setAllSubusers(response.data.user || []);
+        setAllSubusers(response.data.subUser || []);
       }
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to fetch subusers");
@@ -78,7 +78,7 @@ const Subpage = () => {
   const handelDeleteButton = async (userID) => {
     try {
       const response = await axios.delete(
-        `${base_url}/subuser/auth/delete/${userID}`,
+        `${base_url}/admin/subuser/delete/${userID}`,
       );
       const data = await response.data;
       if (data.success) {
@@ -379,7 +379,7 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
       setLoading(true);
 
       const response = await axios.post(
-        `${base_url}/subuser/auth/create`,
+        `${base_url}/admin/subuser/create`,
         subUserData,
         {
           withCredentials: true,
@@ -392,8 +392,8 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
         // Update subuser list
         if (setAllSubusers) {
           setAllSubusers((prev) => [response.data.data, ...prev]);
-          const alladmin = {subuser:[...admin.subuser,response.data.foradmin]}
-          dispatch(UpdateAdmin(alladmin))
+          // const alladmin = {subuser:[...admin.subuser,response.data.foradmin]}
+          // dispatch(UpdateAdmin(alladmin))
         }
 
         setShowCreate(false);

@@ -38,10 +38,6 @@ import { IoIosColorPalette } from "react-icons/io";
 import { RxDividerHorizontal } from "react-icons/rx";
 import Link from "next/link";
 
-/* -------------------------------------------------------------------------- */
-/*                                  CONSTANTS                                 */
-/* -------------------------------------------------------------------------- */
-
 const FIELD_TYPES = [
   { type: "text", label: "Name", icon: FiType },
   { type: "text", label: "Single Line Text", icon: IoText },
@@ -112,10 +108,6 @@ const normalizeField = (field) => ({
   showInTable: !!field.showInTable,
   options: Array.isArray(field.options) ? field.options : [],
 });
-
-/* -------------------------------------------------------------------------- */
-/*                               SMALL COMPONENTS                             */
-/* -------------------------------------------------------------------------- */
 
 const SaveButton = ({ saving, onClick }) => (
   <button
@@ -210,43 +202,41 @@ const FieldPreview = ({ field }) => {
   return <input type={inputType} disabled className={INPUT} />;
 };
 
-
-
 const Page = () => {
   const { admin } = useSelector((state) => state.admin);
 
   const [fields, setFields] = useState([]);
-  const [pageTitle,setPageTitle]=useState("")
-  const [assignUser,setAssignUser]=useState("")
+  const [pageTitle, setPageTitle] = useState("");
+  const [assignUser, setAssignUser] = useState("");
   const [saving, setSaving] = useState(false);
   const [leadLimitPopup, setLimitLeadPopUp] = useState(false);
-  // drag state
+   const [mySubUser,setMySubUser]=useState([])
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
 
-  /* ------------------------------ FETCH FIELDS ----------------------------- */
+   const fetchMySubUser = async()=>{
+    try {
+    const response = await axios.get(`${base_url}/admin/subuser/getall`)
+   const data = await response.data;
+   if(data.success){
+    setMySubUser(data.subUser)
+   }
+   else{
+    setMySubUser([ ])
+  }
+} catch (error) {
+  setMySubUser([ ])
+    }
+   }
 
-  // const fetchMyLeads = useCallback(async () => {
-  //   try {
-  //     const { data } = await axios.get(`${base_url}/admin/leadsetup/get`, {
-  //       withCredentials: true,
-  //     });
 
-  //     if (data?.success) {
-  //       setFields((data.fields || []).map(normalizeField));
-  //     } else {
-  //       toast.error(data?.message || "Unable to load fields");
-  //     }
-  //   } catch (error) {
-  //     toast.error(error?.response?.data?.message || "Unable to load fields");
-  //   }
-  // }, []);
+useEffect(()=>{
+  fetchMySubUser()
+},[])
 
-  // useEffect(() => {
-  //   fetchMyLeads();
-  // }, [fetchMyLeads]);
 
-  /* ----------------------------- FIELD ACTIONS ----------------------------- */
+
+
 
   const addField = (item) => {
     const limit = admin?.filedsCreates;
@@ -340,14 +330,14 @@ const Page = () => {
 
   const saveForm = async () => {
     if (saving) return;
-  if(!pageTitle.trim()){
-     toast.error("Title is required");
+    if (!pageTitle.trim()) {
+      toast.error("Title is required");
       return;
-  }
-  if(!assignUser.trim()){
- toast.error("Assigne to a user");
+    }
+    if (!assignUser.trim()) {
+      toast.error("Assigne to a user");
       return;
-  }
+    }
     if (fields.length === 0) {
       toast.error("Add at least one field");
       return;
@@ -384,16 +374,15 @@ const Page = () => {
 
       const { data } = await axios.post(
         `${base_url}/admin/leadsetup/fields/create`,
-        {title:pageTitle.trim(),preparedFields,assignto:assignUser},
+        { title: pageTitle.trim(), preparedFields, assignto: assignUser },
         { withCredentials: true },
       );
 
       if (data?.success) {
         toast.success("Form Add successfully!");
-        setPageTitle("")
-        setAssignUser("")
-        setFields([])
-
+        setPageTitle("");
+        setAssignUser("");
+        setFields([]);
       } else {
         toast.error(data?.message || "Something went wrong");
       }
@@ -515,285 +504,281 @@ const Page = () => {
             </div>
           </aside>
 
-          
+       {mySubUser.length === 0 ? (
+            <main className="flex min-h-[650px] items-center justify-center rounded-xl border border-gray-200 bg-white/60 p-6 shadow-xl md:p-8">
+              <div className="mx-auto flex max-w-md flex-col items-center text-center">
+        
+                <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-8 ring-blue-50/50">
+                  <FiUsers size={38} />
+                </div>
 
-{admin?.subuser.length === 0 ? <main className="flex min-h-[650px] items-center justify-center rounded-xl border border-gray-200 bg-white/60 p-6 shadow-xl md:p-8">
-  <div className="mx-auto flex max-w-md flex-col items-center text-center">
+               
+                <h2 className="text-2xl font-bold tracking-tight text-gray-900">
+                  No Sub Users Found
+                </h2>
 
-    {/* Icon */}
-    <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-8 ring-blue-50/50">
-      <FiUsers size={38} />
-    </div>
+              
+                <p className="mt-3 text-sm leading-6 text-gray-500 md:text-base">
+                  You don't have any sub users in your team yet. To assign
+                  leads, you first need to create a sub user who can manage and
+                  follow up with assigned leads.
+                </p>
 
-    {/* Heading */}
-    <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-      No Sub Users Found
-    </h2>
+            
+                <Link
+                  href="/admin/subusers?create=true"
+                  className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl"
+                >
+                  <FiUserPlus size={18} />
+                  Create Sub User
+                  <FiArrowRight
+                    size={17}
+                    className="transition-transform group-hover:translate-x-1"
+                  />
+                </Link>
 
-    {/* Description */}
-    <p className="mt-3 text-sm leading-6 text-gray-500 md:text-base">
-      You don't have any sub users in your team yet. To assign leads,
-      you first need to create a sub user who can manage and follow up
-      with assigned leads.
-    </p>
-
-    {/* Button */}
-    <Link
-      href="/admin/subusers?create=true"
-      className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl"
-    >
-      <FiUserPlus size={18} />
-      Create Sub User
-      <FiArrowRight
-        size={17}
-        className="transition-transform group-hover:translate-x-1"
-      />
-    </Link>
-
-    <p className="mt-4 text-xs text-gray-400">
-      Add team members to start assigning and managing leads.
-    </p>
-  </div>
-</main>: <main className="min-h-[650px] rounded-xl border border-gray-200 bg-white/40 p-5 shadow-2xl md:p-8">
-            <div className="mx-auto max-w-2xl">
-              <div className="space-y-4">
-
-    <div className="relative w-full group">
-  <span
-    className="absolute -left-0.5 top-2 bottom-2 w-1.5 rounded bg-gradient-to-b from-indigo-500 to-purple-500 opacity-70 transition-all duration-300 group-focus-within:opacity-100"
-  ></span>
-  <input
-    type="text"
-    id="input"
-    placeholder=""
-    value={pageTitle}
-    onChange={(e)=>setPageTitle(e.target.value)}
-    className="peer w-full pl-6 pr-4 pt-6 pb-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg shadow-md focus:border-transparent focus:ring-2 focus:ring-indigo-300 focus:outline-none transition-all duration-300 delay-200 placeholder-transparent"
-  />
-  <label
-    for="input"
-    className="absolute left-6 top-3.5 text-sm text-gray-500 transition-all duration-200 ease-in-out peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:top-1 peer-focus:text-sm peer-focus:text-indigo-500 peer-focus:font-semibold cursor-text"
-  >
-    Page title
-  </label>
-</div>
-
-                 
-
-
-                {fields.length === 0 && (
-                  <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-center">
-                    <FiPlus size={30} className="mb-3 text-gray-300" />
-                    <p className="font-medium text-gray-700">No fields added</p>
-                    <p className="mt-1 text-sm text-gray-400">
-                      Choose a field type from the sidebar
-                    </p>
-                  </div>
-                )}
-
-                {/* FIELDS */}
-                {fields.map((field) => {
-                  const isStatic = STATIC_TYPES.includes(field.type);
-                  const hasOptions = OPTIONS_TYPES.includes(field.type);
-                  const hasPlaceholder = PLACEHOLDER_TYPES.includes(field.type);
-                  const hasPreview =
-                    !isStatic && !hasOptions && !hasPlaceholder;
-
-                  return (
-                    <div
-                      key={field._key}
-                      onDragOver={(e) => handleDragOver(e, field._key)}
-                      onDrop={(e) => handleDrop(e, field._key)}
-                      className={`rounded-xl border bg-white p-4 transition-all ${
-                        draggingId === field._key
-                          ? "scale-[0.98] border-blue-400 opacity-40"
-                          : dragOverId === field._key
-                            ? "border-dashed border-blue-500 bg-blue-50"
-                            : "border-gray-200 hover:border-gray-300"
-                      }`}
+                <p className="mt-4 text-xs text-gray-400">
+                  Add team members to start assigning and managing leads.
+                </p>
+              </div>
+            </main>
+          ) : ( 
+            <main className="min-h-[650px] rounded-xl border border-gray-200 bg-white/40 p-5 shadow-2xl md:p-8">
+              <div className="mx-auto max-w-2xl">
+                <div className="space-y-4">
+                  <div className="relative w-full group">
+                    <span className="absolute -left-0.5 top-2 bottom-2 w-1.5 rounded bg-gradient-to-b from-indigo-500 to-purple-500 opacity-70 transition-all duration-300 group-focus-within:opacity-100"></span>
+                    <input
+                      type="text"
+                      id="input"
+                      placeholder=""
+                      value={pageTitle}
+                      onChange={(e) => setPageTitle(e.target.value)}
+                      className="peer w-full pl-6 pr-4 pt-6 pb-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg shadow-md focus:border-transparent focus:ring-2 focus:ring-indigo-300 focus:outline-none transition-all duration-300 delay-200 placeholder-transparent"
+                    />
+                    <label
+                      for="input"
+                      className="absolute left-6 top-3.5 text-sm text-gray-500 transition-all duration-200 ease-in-out peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:top-1 peer-focus:text-sm peer-focus:text-indigo-500 peer-focus:font-semibold cursor-text"
                     >
-                      {/* HEADER */}
-                      <div className="mb-3 flex items-start gap-3">
-                        <div
-                          draggable
-                          onDragStart={(e) => handleDragStart(e, field._key)}
-                          onDragEnd={resetDrag}
-                          title="Drag to reorder"
-                          className="mt-1 cursor-grab touch-none rounded-md p-1 text-gray-400 hover:bg-gray-100 active:cursor-grabbing"
-                        >
-                          <FiMenu size={19} />
-                        </div>
+                      Page title
+                    </label>
+                  </div>
 
-                        <div className="min-w-0 flex-1">
-                          <span className="mb-1 inline-block rounded bg-gray-100 px-2 py-0.5 text-[10px] font-medium uppercase text-gray-500">
-                            {field.type}
-                          </span>
+                  {fields.length === 0 && (
+                    <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-center">
+                      <FiPlus size={30} className="mb-3 text-gray-300" />
+                      <p className="font-medium text-gray-700">
+                        No fields added
+                      </p>
+                      <p className="mt-1 text-sm text-gray-400">
+                        Choose a field type from the sidebar
+                      </p>
+                    </div>
+                  )}
 
-                          <div className="flex items-center">
-                            <input
-                              type="text"
-                              value={field.label}
-                              onChange={(e) =>
-                                updateField(field._key, {
-                                  label: e.target.value,
-                                })
-                              }
-                              placeholder={
-                                field.type === "paragraph"
-                                  ? "Enter text"
-                                  : "Enter question"
-                              }
-                              className="min-w-0 flex-1 border-0 bg-transparent p-1 text-base font-semibold text-gray-800 outline-none focus:bg-gray-50"
-                            />
-                            {field.required && (
-                              <span className="text-red-700">*</span>
-                            )}
+                  {/* FIELDS */}
+                  {fields.map((field) => {
+                    const isStatic = STATIC_TYPES.includes(field.type);
+                    const hasOptions = OPTIONS_TYPES.includes(field.type);
+                    const hasPlaceholder = PLACEHOLDER_TYPES.includes(
+                      field.type,
+                    );
+                    const hasPreview =
+                      !isStatic && !hasOptions && !hasPlaceholder;
+
+                    return (
+                      <div
+                        key={field._key}
+                        onDragOver={(e) => handleDragOver(e, field._key)}
+                        onDrop={(e) => handleDrop(e, field._key)}
+                        className={`rounded-xl border bg-white p-4 transition-all ${
+                          draggingId === field._key
+                            ? "scale-[0.98] border-blue-400 opacity-40"
+                            : dragOverId === field._key
+                              ? "border-dashed border-blue-500 bg-blue-50"
+                              : "border-gray-200 hover:border-gray-300"
+                        }`}
+                      >
+                        {/* HEADER */}
+                        <div className="mb-3 flex items-start gap-3">
+                          <div
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, field._key)}
+                            onDragEnd={resetDrag}
+                            title="Drag to reorder"
+                            className="mt-1 cursor-grab touch-none rounded-md p-1 text-gray-400 hover:bg-gray-100 active:cursor-grabbing"
+                          >
+                            <FiMenu size={19} />
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <span className="mb-1 inline-block rounded bg-gray-100 px-2 py-0.5 text-[10px] font-medium uppercase text-gray-500">
+                              {field.type}
+                            </span>
+
+                            <div className="flex items-center">
+                              <input
+                                type="text"
+                                value={field.label}
+                                onChange={(e) =>
+                                  updateField(field._key, {
+                                    label: e.target.value,
+                                  })
+                                }
+                                placeholder={
+                                  field.type === "paragraph"
+                                    ? "Enter text"
+                                    : "Enter question"
+                                }
+                                className="min-w-0 flex-1 border-0 bg-transparent p-1 text-base font-semibold text-gray-800 outline-none focus:bg-gray-50"
+                              />
+                              {field.required && (
+                                <span className="text-red-700">*</span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => duplicateField(field)}
+                              title="Duplicate field"
+                              className="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
+                            >
+                              <FiCopy size={16} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteField(field._key)}
+                              title="Delete field"
+                              className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500"
+                            >
+                              <FiTrash2 size={16} />
+                            </button>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => duplicateField(field)}
-                            title="Duplicate field"
-                            className="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600"
-                          >
-                            <FiCopy size={16} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteField(field._key)}
-                            title="Delete field"
-                            className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500"
-                          >
-                            <FiTrash2 size={16} />
-                          </button>
-                        </div>
+                        {/* DIVIDER */}
+                        {field.type === "divider" && (
+                          <div className="py-3">
+                            <hr className="border-gray-300" />
+                          </div>
+                        )}
+
+                        {/* PLACEHOLDER */}
+                        {hasPlaceholder && (
+                          <input
+                            type="text"
+                            value={field.placeholder}
+                            onChange={(e) =>
+                              updateField(field._key, {
+                                placeholder: e.target.value,
+                              })
+                            }
+                            placeholder="Placeholder (optional)"
+                            className="mb-3 w-full rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-sm text-gray-600/80 outline-none focus:border-gray-300"
+                          />
+                        )}
+
+                        {/* PREVIEW (date, time, color...) */}
+                        {hasPreview && (
+                          <div className="mb-4">
+                            <FieldPreview field={field} />
+                          </div>
+                        )}
+
+                        {/* OPTIONS */}
+                        {hasOptions && (
+                          <OptionsEditor
+                            field={field}
+                            onChange={(i, v) => updateOption(field._key, i, v)}
+                            onAdd={() => addOption(field._key)}
+                            onDelete={(i) => deleteOption(field._key, i)}
+                          />
+                        )}
+
+                        {/* SETTINGS */}
+                        {!isStatic && (
+                          <div className="flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-gray-100 pt-3">
+                            <Toggle
+                              label="Required"
+                              checked={field.required}
+                              onChange={(v) =>
+                                updateField(field._key, { required: v })
+                              }
+                            />
+                            <Toggle
+                              label="Disabled"
+                              checked={field.disabled}
+                              onChange={(v) =>
+                                updateField(field._key, { disabled: v })
+                              }
+                            />
+                            <Toggle
+                              label="Unique"
+                              checked={field.unique}
+                              onChange={(v) =>
+                                updateField(field._key, { unique: v })
+                              }
+                            />
+                            <Toggle
+                              label="Show in table"
+                              checked={field.showInTable}
+                              onChange={(v) =>
+                                updateField(field._key, { showInTable: v })
+                              }
+                            />
+                          </div>
+                        )}
                       </div>
+                    );
+                  })}
+                </div>
 
-                      {/* DIVIDER */}
-                      {field.type === "divider" && (
-                        <div className="py-3">
-                          <hr className="border-gray-300" />
-                        </div>
-                      )}
+                {fields.length > 0 && (
+                  <div className="mt-7 flex w-full flex-col gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="w-full sm:max-w-xs">
+                      <label
+                        htmlFor="assignUser"
+                        className="mb-2 block text-sm font-semibold text-gray-700"
+                      >
+                        Assign Form To
+                      </label>
 
-                      {/* PLACEHOLDER */}
-                      {hasPlaceholder && (
-                        <input
-                          type="text"
-                          value={field.placeholder}
-                          onChange={(e) =>
-                            updateField(field._key, {
-                              placeholder: e.target.value,
-                            })
-                          }
-                          placeholder="Placeholder (optional)"
-                          className="mb-3 w-full rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-sm text-gray-600/80 outline-none focus:border-gray-300"
-                        />
-                      )}
-
-                      {/* PREVIEW (date, time, color...) */}
-                      {hasPreview && (
-                        <div className="mb-4">
-                          <FieldPreview field={field} />
-                        </div>
-                      )}
-
-                      {/* OPTIONS */}
-                      {hasOptions && (
-                        <OptionsEditor
-                          field={field}
-                          onChange={(i, v) => updateOption(field._key, i, v)}
-                          onAdd={() => addOption(field._key)}
-                          onDelete={(i) => deleteOption(field._key, i)}
-                        />
-                      )}
-
-                      {/* SETTINGS */}
-                      {!isStatic && (
-                        <div className="flex flex-wrap items-center gap-x-7 gap-y-2 border-t border-gray-100 pt-3">
-                          <Toggle
-                            label="Required"
-                            checked={field.required}
-                            onChange={(v) =>
-                              updateField(field._key, { required: v })
-                            }
-                          />
-                          <Toggle
-                            label="Disabled"
-                            checked={field.disabled}
-                            onChange={(v) =>
-                              updateField(field._key, { disabled: v })
-                            }
-                          />
-                          <Toggle
-                            label="Unique"
-                            checked={field.unique}
-                            onChange={(v) =>
-                              updateField(field._key, { unique: v })
-                            }
-                          />
-                          <Toggle
-                            label="Show in table"
-                            checked={field.showInTable}
-                            onChange={(v) =>
-                              updateField(field._key, { showInTable: v })
-                            }
-                          />
-                        </div>
-                      )}
+                      <select
+                        id="assignUser"
+                        name="assignUser"
+                        value={assignUser}
+                        onChange={(e) => setAssignUser(e.target.value)}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+                      >
+                        <option value="">Select a sub user</option>
+                        {mySubUser.map((item) => (
+                          <option key={item._id} value={item._id}>
+                            {item.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
-                  );
-                })}
+
+                    <div className="w-full sm:w-auto sm:self-end">
+                      <SaveButton saving={saving} onClick={saveForm} />
+                    </div>
+                  </div>
+                )}
+
+                {/* DRAG HELP */}
+                {fields.length > 1 && (
+                  <p className="mt-5 text-center text-xs text-gray-400">
+                    <FiMenu className="mr-1 inline" size={13} />
+                    Drag the handle beside a field to change its order.
+                  </p>
+                )}
               </div>
-
-            
-{fields.length > 0 && (
-  <div className="mt-7 flex w-full flex-col gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
-
-    <div className="w-full sm:max-w-xs">
-      <label
-        htmlFor="assignUser"
-        className="mb-2 block text-sm font-semibold text-gray-700"
-      >
-        Assign Form To
-      </label>
-
-      <select
-        id="assignUser"
-        name="assignUser"
-        value={assignUser}
-        onChange={(e) => setAssignUser(e.target.value)}
-        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-      >
-        <option value="">Select a sub user</option>
-        {admin.subuser.map((item) => (
-          <option key={item._id} value={item._id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
-    </div>
-
-    <div className="w-full sm:w-auto sm:self-end">
-      <SaveButton saving={saving} onClick={saveForm} />
-    </div>
-  </div>
-)}
+            </main>
+         )}
 
 
-              {/* DRAG HELP */}
-              {fields.length > 1 && (
-                <p className="mt-5 text-center text-xs text-gray-400">
-                  <FiMenu className="mr-1 inline" size={13} />
-                  Drag the handle beside a field to change its order.
-                </p>
-              )}
-            </div>
-          </main>}
-
-          
         </div>
       </div>
     </div>

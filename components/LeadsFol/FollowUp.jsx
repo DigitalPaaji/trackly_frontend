@@ -37,7 +37,7 @@ const FollowUp = ({ leadId }) => {
       setLoading(true);
 
       const response = await axios.get(
-        `${base_url}/followups/get/${leadId}`
+        `${base_url}/user/followups/get/${leadId}`
       );
 
       if (response.data.success) {
@@ -72,7 +72,7 @@ const FollowUp = ({ leadId }) => {
       setSubmitting(true);
 
       const response = await axios.post(
-        `${base_url}/followups/add`,
+        `${base_url}/user/followups/add`,
         {
           ...noteData,
           leadId,
@@ -103,7 +103,7 @@ const FollowUp = ({ leadId }) => {
     }
   };
 
-  // Delete followup
+ 
   const handleDelete = async (id) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this followup?"
@@ -115,7 +115,7 @@ const FollowUp = ({ leadId }) => {
       setDeletingId(id);
 
       const response = await axios.delete(
-        `${base_url}/followups/delete/${id}`
+        `${base_url}/user/followups/delete/${id}`
       );
 
       if (response.data.success) {

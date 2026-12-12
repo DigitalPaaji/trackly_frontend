@@ -64,7 +64,8 @@ const FIELD_TYPES = [
   { type: "divider", label: "Divider", icon: RxDividerHorizontal },
 ];
 
-// Fields that have a list of choices
+
+
 const OPTIONS_TYPES = ["select", "radio", "checkbox"];
 
 // Fields where a custom placeholder makes sense
@@ -214,7 +215,7 @@ const FieldPreview = ({ field }) => {
 
 const Page = () => {
  const {User} = useSelector(state=>state.user)
- console.log(User)
+
 
   const [fields, setFields] = useState([]);
   const [pageTitle,setPageTitle]=useState("")
@@ -346,10 +347,7 @@ const Page = () => {
      toast.error("Title is required");
       return;
   }
-  if(!assignUser.trim()){
- toast.error("Assigne to a user");
-      return;
-  }
+ 
     if (fields.length === 0) {
       toast.error("Add at least one field");
       return;
@@ -384,17 +382,17 @@ const Page = () => {
     try {
       setSaving(true);
 
-      const { data } = await axios.post(
-        `${base_url}/admin/leadsetup/fields/create`,
-        {title:pageTitle.trim(),preparedFields,assignto:assignUser},
+      const { data } = await axios.put(
+        `${base_url}/user/leadsetup/fields/updated`,
+        {title:pageTitle.trim(),preparedFields
+        },
         { withCredentials: true },
       );
 
       if (data?.success) {
         toast.success("Form Add successfully!");
-        setPageTitle("")
-        setAssignUser("")
-        setFields([])
+        
+       fetchMyLeads()
 
       } else {
         toast.error(data?.message || "Something went wrong");

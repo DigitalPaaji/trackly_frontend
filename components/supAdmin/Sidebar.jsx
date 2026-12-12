@@ -27,7 +27,7 @@ import { base_url } from "../utils";
 import { FaUserFriends } from "react-icons/fa";
 import { IoIosPricetags } from "react-icons/io";
 
-
+ 
 
 const Sidebar = () => {
   const pathname = usePathname();
@@ -50,21 +50,33 @@ const Sidebar = () => {
           icon: FiGrid,
           path: "/super-admin",
         },
+
+
         {
-          name: "Create Admin",
-          icon: FiActivity,
-          path: "/super-admin/create-admin",
+          name: "Users",
+          icon: FiGrid,
+          path: "/super-admin/my_users",
         },
-         {
-          name: "All Clinets",
-          icon: FaUserFriends,
-          path: "/super-admin/clients",
-        },
-         {
-          name: "Manage Package",
-          icon: IoIosPricetags,
-          path: "/super-admin/allpackages",
-        },
+
+
+
+
+
+        // {
+        //   name: "Create Admin",
+        //   icon: FiActivity,
+        //   path: "/super-admin/create-admin",
+        // },
+        //  {
+        //   name: "All Clinets",
+        //   icon: FaUserFriends,
+        //   path: "/super-admin/clients",
+        // },
+        //  {
+        //   name: "Manage Package",
+        //   icon: IoIosPricetags,
+        //   path: "/super-admin/allpackages",
+        // },
         // {
         //   name: "Analytics",
         //   icon: FiActivity,

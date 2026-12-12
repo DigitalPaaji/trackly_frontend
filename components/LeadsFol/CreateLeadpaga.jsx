@@ -98,7 +98,7 @@ const isEmptyValue = (field, value) =>
   value === "" ||
   (Array.isArray(value) && value.length === 0);
 
-const CreateLeadpaga = () => {
+const CreateLeadpaga = ({id}) => {
   const [allFelds, setallFelds] = useState([]);
   const [formData, setFormData] = useState({});
   const [errors, setErrors] = useState({});
@@ -110,13 +110,15 @@ const CreateLeadpaga = () => {
 
   // Only fields that hold data
   const inputFields = allFelds.filter((field) => !isLayout(field));
+            
 
-  // Fetch Lead Setup
+
+
   const fetchLeadSetup = async () => {
     try {
       setLoading(true);
 
-      const response = await axios.get(`${base_url}/leads/getleads/setup`);
+      const response = await axios.get(`${base_url}/leads/getleads/setup/${id}`);
       const data = response.data;
 
       if (data.success) {
@@ -266,7 +268,7 @@ const CreateLeadpaga = () => {
         .filter((item) => item.unique === true)
         .map((item) => item.label);
 
-      const response = await axios.post(`${base_url}/leads/create`, {
+      const response = await axios.post(`${base_url}/leads/create/${id}`, {
         fields,
         uniqueFields,
       });

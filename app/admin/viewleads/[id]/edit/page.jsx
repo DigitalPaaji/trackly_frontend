@@ -177,22 +177,19 @@ const Page = () => {
       setLoading(true);
       setErrors({});
 
-      const [leadResponse, setupResponse] = await Promise.all([
-        axios.get(`${base_url}/leads/getlead/${id}?apitype=edit`),
-        axios.get(`${base_url}/leads/getleads/setup`),
-      ]);
+      const leadResponse =  await axios.get(`${base_url}/leads/getlead/${id}?apitype=edit`)
+      
 
       if (!leadResponse.data.success) {
         throw new Error(leadResponse.data.message || "Unable to fetch lead");
       }
 
-      if (!setupResponse.data.success) {
-        throw new Error("Unable to fetch lead setup");
-      }
+     
 
       const leadData = leadResponse.data.lead;
+      const setupResponse = leadResponse.data.setUp;
 
-      const fields = (setupResponse.data.setup?.fields || []).filter(
+      const fields = (setupResponse?.fields || []).filter(
         (field) => ALLOWED_TYPES.includes(field.type)
       );
 

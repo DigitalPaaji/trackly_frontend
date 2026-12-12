@@ -28,6 +28,8 @@ import {
   FiAlertCircle,
   FiZap,
   FiArrowRight,
+  FiUsers,
+  FiUserPlus,
 } from "react-icons/fi";
 import { IoText } from "react-icons/io5";
 import { MdOutlineMessage, MdUpdate, MdViewWeek } from "react-icons/md";
@@ -144,8 +146,8 @@ const OptionsEditor = ({ field, onChange, onAdd, onDelete }) => {
     field.type === "select"
       ? "Dropdown options"
       : field.type === "radio"
-      ? "Answer choices"
-      : "Checkbox choices";
+        ? "Answer choices"
+        : "Checkbox choices";
 
   return (
     <div className="mb-4 rounded-lg bg-gray-50 p-3">
@@ -208,41 +210,41 @@ const FieldPreview = ({ field }) => {
   return <input type={inputType} disabled className={INPUT} />;
 };
 
-/* -------------------------------------------------------------------------- */
-/*                                  MAIN PAGE                                 */
-/* -------------------------------------------------------------------------- */
+
 
 const Page = () => {
   const { admin } = useSelector((state) => state.admin);
 
   const [fields, setFields] = useState([]);
+  const [pageTitle,setPageTitle]=useState("")
+  const [assignUser,setAssignUser]=useState("")
   const [saving, setSaving] = useState(false);
-  const [leadLimitPopup,setLimitLeadPopUp]=useState(false)
+  const [leadLimitPopup, setLimitLeadPopUp] = useState(false);
   // drag state
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
 
   /* ------------------------------ FETCH FIELDS ----------------------------- */
 
-  const fetchMyLeads = useCallback(async () => {
-    try {
-      const { data } = await axios.get(`${base_url}/admin/leadsetup/get`, {
-        withCredentials: true,
-      });
+  // const fetchMyLeads = useCallback(async () => {
+  //   try {
+  //     const { data } = await axios.get(`${base_url}/admin/leadsetup/get`, {
+  //       withCredentials: true,
+  //     });
 
-      if (data?.success) {
-        setFields((data.fields || []).map(normalizeField));
-      } else {
-        toast.error(data?.message || "Unable to load fields");
-      }
-    } catch (error) {
-      toast.error(error?.response?.data?.message || "Unable to load fields");
-    }
-  }, []);
+  //     if (data?.success) {
+  //       setFields((data.fields || []).map(normalizeField));
+  //     } else {
+  //       toast.error(data?.message || "Unable to load fields");
+  //     }
+  //   } catch (error) {
+  //     toast.error(error?.response?.data?.message || "Unable to load fields");
+  //   }
+  // }, []);
 
-  useEffect(() => {
-    fetchMyLeads();
-  }, [fetchMyLeads]);
+  // useEffect(() => {
+  //   fetchMyLeads();
+  // }, [fetchMyLeads]);
 
   /* ----------------------------- FIELD ACTIONS ----------------------------- */
 
@@ -250,7 +252,7 @@ const Page = () => {
     const limit = admin?.filedsCreates;
 
     if (typeof limit === "number" && fields.length >= limit) {
-      setLimitLeadPopUp(true)
+      setLimitLeadPopUp(true);
       return;
     }
 
@@ -259,7 +261,7 @@ const Page = () => {
 
   const updateField = (id, changes) =>
     setFields((prev) =>
-      prev.map((f) => (f._key === id ? { ...f, ...changes } : f))
+      prev.map((f) => (f._key === id ? { ...f, ...changes } : f)),
     );
 
   const deleteField = (id) =>
@@ -279,8 +281,8 @@ const Page = () => {
   const updateOptions = (id, updater) =>
     setFields((prev) =>
       prev.map((f) =>
-        f._key === id ? { ...f, options: updater(f.options) } : f
-      )
+        f._key === id ? { ...f, options: updater(f.options) } : f,
+      ),
     );
 
   const updateOption = (id, index, value) =>
@@ -338,7 +340,14 @@ const Page = () => {
 
   const saveForm = async () => {
     if (saving) return;
-
+  if(!pageTitle.trim()){
+     toast.error("Title is required");
+      return;
+  }
+  if(!assignUser.trim()){
+ toast.error("Assigne to a user");
+      return;
+  }
     if (fields.length === 0) {
       toast.error("Add at least one field");
       return;
@@ -348,7 +357,7 @@ const Page = () => {
       (f) =>
         !f.label.trim() ||
         (OPTIONS_TYPES.includes(f.type) &&
-          (!f.options.length || f.options.some((o) => !o.trim())))
+          (!f.options.length || f.options.some((o) => !o.trim()))),
     );
 
     if (invalid) {
@@ -375,12 +384,16 @@ const Page = () => {
 
       const { data } = await axios.post(
         `${base_url}/admin/leadsetup/fields/create`,
-        preparedFields,
-        { withCredentials: true }
+        {title:pageTitle.trim(),preparedFields,assignto:assignUser},
+        { withCredentials: true },
       );
 
       if (data?.success) {
-        toast.success("Form saved successfully!");
+        toast.success("Form Add successfully!");
+        setPageTitle("")
+        setAssignUser("")
+        setFields([])
+
       } else {
         toast.error(data?.message || "Something went wrong");
       }
@@ -398,69 +411,68 @@ const Page = () => {
       <div className="mx-auto max-w-7xl">
         {/* HEADER */}
 
-{leadLimitPopup &&   <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+        {leadLimitPopup && (
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+              {/* Top Gradient */}
+              <div className="relative bg-gradient-to-r from-orange-500 to-red-500 px-6 py-8 text-center">
+                <button
+                  onClick={() => setLimitLeadPopUp(false)}
+                  className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white transition hover:bg-white/30"
+                >
+                  <FiX size={20} />
+                </button>
 
-        {/* Top Gradient */}
-        <div className="relative bg-gradient-to-r from-orange-500 to-red-500 px-6 py-8 text-center">
-          <button
-            onClick={() => setLimitLeadPopUp(false)}
-            className="absolute right-4 top-4 rounded-full bg-white/20 p-2 text-white transition hover:bg-white/30"
-          >
-            <FiX size={20} />
-          </button>
+                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-white">
+                  <FiAlertCircle size={35} />
+                </div>
 
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/20 text-white">
-            <FiAlertCircle size={35} />
+                <h2 className="text-2xl font-bold text-white">
+                  Package Limit Reached!
+                </h2>
+
+                <p className="mt-2 text-sm text-white/90">
+                  You've reached your current package limit.
+                </p>
+              </div>
+
+              {/* Content */}
+              <div className="px-6 py-7 text-center">
+                <h3 className="text-lg font-semibold text-gray-800">
+                  Upgrade Your Plan
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-gray-500">
+                  Your current package limit has been exceeded. Upgrade your
+                  plan to unlock more features and continue growing your
+                  business without interruptions.
+                </p>
+
+                <div className="mt-6 flex flex-col gap-3">
+                  <Link
+                    href="/admin/packages"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3.5 font-semibold text-white shadow-lg shadow-orange-200 transition hover:scale-[1.02] hover:shadow-xl"
+                  >
+                    <FiZap size={19} />
+                    Upgrade Your Plan
+                    <FiArrowRight size={18} />
+                  </Link>
+
+                  <button
+                    onClick={() => setLimitLeadPopUp(false)}
+                    className="w-full rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-600 transition hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+
+                <p className="mt-5 text-xs text-gray-400">
+                  Choose a plan that fits your business needs.
+                </p>
+              </div>
+            </div>
           </div>
-
-          <h2 className="text-2xl font-bold text-white">
-            Package Limit Reached!
-          </h2>
-
-          <p className="mt-2 text-sm text-white/90">
-            You've reached your current package limit.
-          </p>
-        </div>
-
-        {/* Content */}
-        <div className="px-6 py-7 text-center">
-          <h3 className="text-lg font-semibold text-gray-800">
-            Upgrade Your Plan
-          </h3>
-
-          <p className="mt-2 text-sm leading-6 text-gray-500">
-            Your current package limit has been exceeded. Upgrade your plan
-            to unlock more features and continue growing your business
-            without interruptions.
-          </p>
-
-          <div className="mt-6 flex flex-col gap-3">
-            <Link
-              href="/admin/packages"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 px-5 py-3.5 font-semibold text-white shadow-lg shadow-orange-200 transition hover:scale-[1.02] hover:shadow-xl"
-            >
-              <FiZap size={19} />
-              Upgrade Your Plan
-              <FiArrowRight size={18} />
-            </Link>
-
-            <button
-              onClick={() => setLimitLeadPopUp(false)}
-              className="w-full rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-600 transition hover:bg-gray-50"
-            >
-              Cancel
-            </button>
-          </div>
-
-          <p className="mt-5 text-xs text-gray-400">
-            Choose a plan that fits your business needs.
-          </p>
-        </div>
-      </div>
-    </div> }
-
-
+        )}
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -503,11 +515,72 @@ const Page = () => {
             </div>
           </aside>
 
-          {/* FORM AREA */}
-          <main className="min-h-[650px] rounded-xl border border-gray-200 bg-white/40 p-5 shadow-2xl md:p-8">
+          
+
+{admin?.subuser.length === 0 ? <main className="flex min-h-[650px] items-center justify-center rounded-xl border border-gray-200 bg-white/60 p-6 shadow-xl md:p-8">
+  <div className="mx-auto flex max-w-md flex-col items-center text-center">
+
+    {/* Icon */}
+    <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-8 ring-blue-50/50">
+      <FiUsers size={38} />
+    </div>
+
+    {/* Heading */}
+    <h2 className="text-2xl font-bold tracking-tight text-gray-900">
+      No Sub Users Found
+    </h2>
+
+    {/* Description */}
+    <p className="mt-3 text-sm leading-6 text-gray-500 md:text-base">
+      You don't have any sub users in your team yet. To assign leads,
+      you first need to create a sub user who can manage and follow up
+      with assigned leads.
+    </p>
+
+    {/* Button */}
+    <Link
+      href="/admin/subusers?create=true"
+      className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-xl"
+    >
+      <FiUserPlus size={18} />
+      Create Sub User
+      <FiArrowRight
+        size={17}
+        className="transition-transform group-hover:translate-x-1"
+      />
+    </Link>
+
+    <p className="mt-4 text-xs text-gray-400">
+      Add team members to start assigning and managing leads.
+    </p>
+  </div>
+</main>: <main className="min-h-[650px] rounded-xl border border-gray-200 bg-white/40 p-5 shadow-2xl md:p-8">
             <div className="mx-auto max-w-2xl">
               <div className="space-y-4">
-                {/* EMPTY STATE */}
+
+    <div className="relative w-full group">
+  <span
+    className="absolute -left-0.5 top-2 bottom-2 w-1.5 rounded bg-gradient-to-b from-indigo-500 to-purple-500 opacity-70 transition-all duration-300 group-focus-within:opacity-100"
+  ></span>
+  <input
+    type="text"
+    id="input"
+    placeholder=""
+    value={pageTitle}
+    onChange={(e)=>setPageTitle(e.target.value)}
+    className="peer w-full pl-6 pr-4 pt-6 pb-2 text-sm text-gray-800 bg-white border border-gray-200 rounded-lg shadow-md focus:border-transparent focus:ring-2 focus:ring-indigo-300 focus:outline-none transition-all duration-300 delay-200 placeholder-transparent"
+  />
+  <label
+    for="input"
+    className="absolute left-6 top-3.5 text-sm text-gray-500 transition-all duration-200 ease-in-out peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:top-1 peer-focus:text-sm peer-focus:text-indigo-500 peer-focus:font-semibold cursor-text"
+  >
+    Page title
+  </label>
+</div>
+
+                 
+
+
                 {fields.length === 0 && (
                   <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 text-center">
                     <FiPlus size={30} className="mb-3 text-gray-300" />
@@ -524,9 +597,7 @@ const Page = () => {
                   const hasOptions = OPTIONS_TYPES.includes(field.type);
                   const hasPlaceholder = PLACEHOLDER_TYPES.includes(field.type);
                   const hasPreview =
-                    !isStatic &&
-                    !hasOptions &&
-                    !hasPlaceholder;
+                    !isStatic && !hasOptions && !hasPlaceholder;
 
                   return (
                     <div
@@ -537,8 +608,8 @@ const Page = () => {
                         draggingId === field._key
                           ? "scale-[0.98] border-blue-400 opacity-40"
                           : dragOverId === field._key
-                          ? "border-dashed border-blue-500 bg-blue-50"
-                          : "border-gray-200 hover:border-gray-300"
+                            ? "border-dashed border-blue-500 bg-blue-50"
+                            : "border-gray-200 hover:border-gray-300"
                       }`}
                     >
                       {/* HEADER */}
@@ -677,12 +748,40 @@ const Page = () => {
                 })}
               </div>
 
-              {/* BOTTOM SAVE */}
-              {fields.length > 0 && (
-                <div className="mt-7 flex w-full items-center justify-center border-t border-gray-100 pt-5">
-                  <SaveButton saving={saving} onClick={saveForm} />
-                </div>
-              )}
+            
+{fields.length > 0 && (
+  <div className="mt-7 flex w-full flex-col gap-4 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+
+    <div className="w-full sm:max-w-xs">
+      <label
+        htmlFor="assignUser"
+        className="mb-2 block text-sm font-semibold text-gray-700"
+      >
+        Assign Form To
+      </label>
+
+      <select
+        id="assignUser"
+        name="assignUser"
+        value={assignUser}
+        onChange={(e) => setAssignUser(e.target.value)}
+        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+      >
+        <option value="">Select a sub user</option>
+        {admin.subuser.map((item) => (
+          <option key={item._id} value={item._id}>
+            {item.name}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div className="w-full sm:w-auto sm:self-end">
+      <SaveButton saving={saving} onClick={saveForm} />
+    </div>
+  </div>
+)}
+
 
               {/* DRAG HELP */}
               {fields.length > 1 && (
@@ -692,7 +791,9 @@ const Page = () => {
                 </p>
               )}
             </div>
-          </main>
+          </main>}
+
+          
         </div>
       </div>
     </div>

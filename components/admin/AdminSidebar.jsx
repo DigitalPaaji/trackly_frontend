@@ -28,6 +28,7 @@ import { FaUserFriends } from "react-icons/fa";
 import { GrTableAdd } from "react-icons/gr";
 import { AiOutlineFolderView } from "react-icons/ai";
 import { MdUpcoming } from "react-icons/md";
+import { FaWpforms } from "react-icons/fa6";
 
 
 
@@ -58,6 +59,11 @@ const AdminSidebar = () => {
           name: "Lead Setup",
           icon: FiActivity,
           path: "/admin/lead-setup",
+        },
+         {
+          name: "All Form",
+          icon: FaWpforms,
+          path: "/admin/lead-pages",
         },
          {
           name: "Sub Users",

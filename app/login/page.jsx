@@ -18,6 +18,7 @@ import {
   FiUserPlus,
 } from "react-icons/fi";
 import { base_url } from "@/components/utils";
+import { toast } from "react-toastify";
 
 const LoginPage = () => {
   const router = useRouter();
@@ -62,22 +63,27 @@ const LoginPage = () => {
           withCredentials: true,
         }
       );
-
-      if (response.data.success) {
-        const redirectUrl = response.data.url;
-
-        if (
-          !["super-admin", "admin", "user-admin"].includes(
-            redirectUrl
-          )
-        ) {
-          setError("Invalid login redirect.");
-          return;
-        }
-
-        router.replace(`/${redirectUrl}`);
+    const data = await response.data;
+      console.log(data)
+    if(data.success){
+      router.replace(data.path)
+      toast.success(data.message)
+    }
+    else{
+      if(data.code=="003"){
+        toast.info("Your account in processing")
+      }else if (data.code=="004"){
+        setError(`Your account in Rejected,"${data.reject_reson}"`)
+        
+      }else{
+        setError(data.message)
       }
-    } catch (err) {
+    }
+    
+    
+    
+  } catch (err) {
+  
       setError(
         err?.response?.data?.message ||
           "Unable to login. Please check your credentials."
@@ -205,7 +211,7 @@ const LoginPage = () => {
 
             </div>
 
-            {/* HEADING */}
+            {/*   HEADING      */}
 
             <div className="mb-9">
 
@@ -223,6 +229,8 @@ const LoginPage = () => {
 
             </div>
 
+
+
             {/* LOGIN TYPE */}
 
             <div className="flex items-center gap-3 mb-7">
@@ -230,14 +238,12 @@ const LoginPage = () => {
               <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <FiUser size={22} />
               </div>
-
               <div>
                 <h3 className="font-bold text-slate-900 text-sm">
                   Account Login
-                </h3>
-
+                </h3> 
                 <p className="text-xs text-slate-500 mt-1">
-                  Super Admin, Admin & User Admin
+                 Panel
                 </p>
               </div>
 

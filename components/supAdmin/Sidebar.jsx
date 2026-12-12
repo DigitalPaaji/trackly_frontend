@@ -73,6 +73,24 @@ const Sidebar = () => {
     
       ],
     },
+      {
+      title: "PACKAGES",
+      items: [
+        {
+          name: "User package",
+          icon: FiGrid,
+          path: "/super-admin/package/user",
+        },
+        {
+          name: "Admin Package",
+          icon: FiActivity,
+          path: "/super-admin/create-admin",
+        },
+       
+      
+    
+      ],
+    },
     // {
     //   title: "MANAGEMENT",
     //   items: [
@@ -154,7 +172,8 @@ const Sidebar = () => {
 
   const SidebarContent = () => (
     <div className="flex h-full flex-col bg-white">
-      {/* Logo */}
+     
+     
       <div className="flex h-[76px] items-center gap-3 border-b border-gray-100 px-6">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-900 text-white">
           <FiShield size={21} />

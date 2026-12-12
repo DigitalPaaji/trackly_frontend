@@ -1,8 +1,8 @@
-"use client"
-import { all_permissions, base_url } from '@/components/utils'
-import axios from 'axios'
-import React, { useEffect, useMemo, useState } from 'react'
-import { toast } from 'react-toastify'
+"use client";
+import { all_permissions, base_url } from "@/components/utils";
+import axios from "axios";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
 import {
   FiX,
   FiUser,
@@ -14,37 +14,44 @@ import {
   FiPlus,
   FiEye,
   FiEyeOff,
-   FiUsers,
-  FiSearch,FiRefreshCw,
+  FiUsers,
+  FiSearch,
+  FiRefreshCw,
 } from "react-icons/fi";
-import { FaDeleteLeft } from 'react-icons/fa6'
+import { FaDeleteLeft } from "react-icons/fa6";
+import { useSearchParams } from "next/navigation";
+import { UpdateAdmin } from "@/components/Store/Admin/AdminSlice";
+import { useDispatch, useSelector } from "react-redux";
 
+const page = ()=>{
+  return (
+    <Suspense fallback="Loading....">
+      <Subpage />
+    </Suspense>
+  )
+}
 
-const page = () => {
+const Subpage = () => {
+  const queries = useSearchParams()
+  const getCreate = queries.get("create")=="true" || false
   const [allSubusers, setAllSubusers] = useState([]);
-  const [showCreate, setShowCreate] = useState(false);
+  const [showCreate, setShowCreate] = useState(getCreate);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-
 
   const getAllUser = async () => {
     try {
       setLoading(true);
 
-      const response = await axios.get(
-        `${base_url}/subuser/auth/get`,
-        {
-          withCredentials: true,
-        }
-      );
+      const response = await axios.get(`${base_url}/subuser/auth/get`, {
+        withCredentials: true,
+      });
 
       if (response.data.success) {
         setAllSubusers(response.data.user || []);
       }
     } catch (error) {
-      toast.error(
-        error.response?.data?.message || "Failed to fetch subusers"
-      );
+      toast.error(error.response?.data?.message || "Failed to fetch subusers");
     } finally {
       setLoading(false);
     }
@@ -62,40 +69,32 @@ const page = () => {
       return (
         user.name?.toLowerCase().includes(query) ||
         user.email?.toLowerCase().includes(query) ||
-        user.phone?.toLowerCase().includes(query) ||
-        user.permissions?.some((permission) =>
-          permission.toLowerCase().includes(query)
-        )
+        user.phone?.toLowerCase().includes(query) 
+       
       );
     });
   }, [allSubusers, search]);
 
-
-
-  const handelDeleteButton = async(userID)=>{
+  const handelDeleteButton = async (userID) => {
     try {
-        const response = await axios.delete(`${base_url}/subuser/auth/delete/${userID}`)
-        const data = await response.data;
-        if(data.success){
-            const filterData = allSubusers.filter((itm)=>itm._id !==userID)
-            setAllSubusers(filterData)
-            toast.success(data.message)
-        }else{
-            toast.error(data.message)
-            
-        }
+      const response = await axios.delete(
+        `${base_url}/subuser/auth/delete/${userID}`,
+      );
+      const data = await response.data;
+      if (data.success) {
+        const filterData = allSubusers.filter((itm) => itm._id !== userID);
+        setAllSubusers(filterData);
+        toast.success(data.message);
+      } else {
+        toast.error(data.message);
+      }
     } catch (error) {
-        toast.error(error?.response?.data.message)
-        
+      toast.error(error?.response?.data.message);
     }
-  }
-
-
-
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-
       {/* Header */}
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -146,9 +145,8 @@ const page = () => {
 
               <h2 className="mt-2 text-3xl font-bold text-gray-900">
                 {allSubusers.reduce(
-                  (total, user) =>
-                    total + (user.permissions?.length || 0),
-                  0
+                  (total, user) => total + (user.permissions?.length || 0),
+                  0,
                 )}
               </h2>
             </div>
@@ -162,13 +160,10 @@ const page = () => {
 
       {/* Table Container */}
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-
         {/* Table Header */}
         <div className="flex flex-col justify-between gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-base font-bold text-gray-900">
-              All Subusers
-            </h2>
+            <h2 className="text-base font-bold text-gray-900">All Subusers</h2>
 
             <p className="mt-1 text-xs text-gray-500">
               {filteredUsers.length} members found
@@ -202,7 +197,6 @@ const page = () => {
           </div>
         </div>
 
-
         <div className="overflow-x-auto">
           <table className="w-full min-w-[750px] text-left">
             <thead className="bg-gray-50">
@@ -216,10 +210,12 @@ const page = () => {
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-
               {loading ? (
                 <tr>
-                  <td colSpan="4" className="py-16 text-center text-sm text-gray-500">
+                  <td
+                    colSpan="4"
+                    className="py-16 text-center text-sm text-gray-500"
+                  >
                     Loading subusers...
                   </td>
                 </tr>
@@ -241,10 +237,7 @@ const page = () => {
                 </tr>
               ) : (
                 filteredUsers.map((user) => (
-                  <tr
-                    key={user._id}
-                    className="transition hover:bg-gray-50"
-                  >
+                  <tr key={user._id} className="transition hover:bg-gray-50">
                     {/* User */}
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-3">
@@ -306,10 +299,12 @@ const page = () => {
                       </span>
                     </td>
                     <td className="px-6 py-5 text-center">
-                        <button onClick={()=>handelDeleteButton(user._id)} className=" cursor-pointer inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-gray-100 px-2 text-sm font-semibold text-red-700 hover:bg-red-200">
-
-                                <FaDeleteLeft  />        
-                                   </button>
+                      <button
+                        onClick={() => handelDeleteButton(user._id)}
+                        className=" cursor-pointer inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-gray-100 px-2 text-sm font-semibold text-red-700 hover:bg-red-200"
+                      >
+                        <FaDeleteLeft />
+                      </button>
                       {/* <span >
                         {user.permissions?.length || 0}
                       </span> */}
@@ -342,7 +337,6 @@ const page = () => {
   );
 };
 
-
 const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
   const [subUserData, setSubUserData] = useState({
     name: "",
@@ -351,7 +345,8 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
     password: "",
     permissions: [],
   });
-
+  const dispatch = useDispatch()
+   const { admin } = useSelector((state) => state.admin);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -364,24 +359,8 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
     }));
   };
 
-  const togglePermission = (permission) => {
-    setSubUserData((prev) => ({
-      ...prev,
-      permissions: prev.permissions.includes(permission)
-        ? prev.permissions.filter((item) => item !== permission)
-        : [...prev.permissions, permission],
-    }));
-  };
 
-  const toggleAllPermissions = () => {
-    setSubUserData((prev) => ({
-      ...prev,
-      permissions:
-        prev.permissions.length === all_permissions.length
-          ? []
-          : [...all_permissions],
-    }));
-  };
+
 
   const addSubUser = async (e) => {
     e.preventDefault();
@@ -394,9 +373,7 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
       return toast.error("Please fill all required fields");
     }
 
-    if (subUserData.permissions.length === 0) {
-      return toast.error("Please select at least one permission");
-    }
+  
 
     try {
       setLoading(true);
@@ -406,7 +383,7 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
         subUserData,
         {
           withCredentials: true,
-        }
+        },
       );
 
       if (response.data.success) {
@@ -414,19 +391,16 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
 
         // Update subuser list
         if (setAllSubusers) {
-          setAllSubusers((prev) => [
-            response.data.data,
-            ...prev,
-          ]);
+          setAllSubusers((prev) => [response.data.data, ...prev]);
+          const alladmin = {subuser:[...admin.subuser,response.data.foradmin]}
+          dispatch(UpdateAdmin(alladmin))
         }
 
         setShowCreate(false);
       }
     } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Unable to create subuser"
-      );
+      console.log(error)
+      toast.error(error.response?.data?.message || "Unable to create subuser");
     } finally {
       setLoading(false);
     }
@@ -473,7 +447,6 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
         {/* Form */}
         <form onSubmit={addSubUser}>
           <div className="max-h-[70vh] space-y-5 overflow-y-auto px-6 py-5">
-
             {/* Basic Details */}
             <div>
               <h3 className="mb-3 text-sm font-semibold text-gray-800">
@@ -481,7 +454,6 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
               </h3>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
                 {/* Name */}
                 <div className="sm:col-span-2">
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -571,68 +543,7 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
               </div>
             </div>
 
-            {/* Permissions */}
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800">
-                    <FiShield className="text-indigo-600" />
-                    Permissions
-                  </h3>
-
-                  <p className="mt-1 text-xs text-gray-500">
-                    Choose what this user can access
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={toggleAllPermissions}
-                  className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-                >
-                  {subUserData.permissions.length === all_permissions.length
-                    ? "Deselect All"
-                    : "Select All"}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {all_permissions.map((item) => {
-                  const selected =
-                    subUserData.permissions.includes(item);
-
-                  return (
-                    <button
-                      type="button"
-                      key={item}
-                      onClick={() => togglePermission(item)}
-                      className={`flex items-center gap-2 rounded-xl border p-3 text-left text-sm font-medium capitalize transition ${
-                        selected
-                          ? "border-indigo-200 bg-indigo-50 text-indigo-700"
-                          : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
-                          selected
-                            ? "border-indigo-600 bg-indigo-600 text-white"
-                            : "border-gray-300"
-                        }`}
-                      >
-                        {selected && <FiCheck size={11} />}
-                      </span>
-
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="mt-2 text-xs text-gray-400">
-                {subUserData.permissions.length} of{" "}
-                {all_permissions.length} permissions selected
-              </p>
-            </div>
+          
           </div>
 
           {/* Footer */}
@@ -661,6 +572,4 @@ const CreateSubuser = ({ setAllSubusers, setShowCreate }) => {
   );
 };
 
-
-
-export default page
+export default page;

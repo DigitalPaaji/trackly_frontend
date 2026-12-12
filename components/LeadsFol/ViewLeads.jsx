@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import axios from "axios";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter, usePathname, useSearchParams, useParams } from "next/navigation";
 import { base_url } from "../utils";
 
 import {
@@ -33,7 +33,7 @@ import Link from "next/link";
 
 // Change this to match your edit page route
 const EDIT_ROUTE = (id) => `/leads/edit/${id}`;
-const CREATE_ROUTE = "/leads/create";
+
 
 const PAGE_SIZES = [10, 25, 50, 100];
 const DEFAULT_LIMIT = 25;
@@ -133,6 +133,9 @@ const Avatar = ({ name, size = "h-10 w-10", text = "text-sm" }) => (
 );
 
 const ViewLeadsContent = () => {
+  const {id} = useParams()
+
+
   const router = useRouter();
   const pathname = usePathname();
   const queries = useSearchParams();
@@ -164,7 +167,7 @@ const ViewLeadsContent = () => {
         if (status) params.set("status", status);
 
         const response = await axios.get(
-          `${base_url}/leads/getleads/all?${params}`,
+          `${base_url}/leads/getleads/all/${id}?${params}`,
           { signal }
         );
         const data = response.data;
@@ -321,7 +324,7 @@ const ViewLeadsContent = () => {
 
             <button
               type="button"
-              onClick={() => router.push(CREATE_ROUTE)}
+              onClick={() => router.push(`/admin/lead-pages/${id}/create`)}
               className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow-lg shadow-indigo-900/20 transition hover:bg-indigo-50"
             >
               <FiPlus size={16} />
@@ -334,7 +337,10 @@ const ViewLeadsContent = () => {
       {/* Card overlapping hero */}
       <div className="mx-auto -mt-16 max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
         <div className="overflow-hidden rounded-2xl border border-white bg-white shadow-xl shadow-indigo-900/5">
-          {/* Toolbar */}
+        
+           
+
+
           <div className="space-y-4 border-b border-slate-100 px-5 py-5 sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="relative w-full max-w-sm">
@@ -367,7 +373,7 @@ const ViewLeadsContent = () => {
               </label>
             </div>
 
-            {/* Status filter */}
+          
             <div className="flex flex-wrap gap-2">
               {STATUS_FILTERS.map((item) => {
                 const active = status === item.value;
@@ -389,7 +395,7 @@ const ViewLeadsContent = () => {
             </div>
           </div>
 
-          {/* States */}
+         
           {loading && leads.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-24">
                 <FiLoader className="animate-spin text-3xl text-indigo-600" />
@@ -498,7 +504,7 @@ const ViewLeadsContent = () => {
                         <div className="flex items-center justify-end gap-2">
                           <Link
                          
-                              href={`viewleads/${lead._id}/view`}
+                              href={`${lead._id}/view`}
                             title="View lead"
                             aria-label="View lead"
                             className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 text-sky-600 transition hover:bg-sky-500 hover:text-white"
@@ -507,7 +513,7 @@ const ViewLeadsContent = () => {
                           </Link>
 
                           <Link
-                            href={`viewleads/${lead._id}/edit`}
+                            href={`${lead._id}/edit`}
                             title="Edit lead"
                             aria-label="Edit lead"
                             className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition hover:bg-amber-500 hover:text-white"
@@ -616,4 +622,4 @@ const ViewLeads = () => (
     <ViewLeadsContent />
 );
 
-export default ViewLeads;
+export default ViewLeads;   

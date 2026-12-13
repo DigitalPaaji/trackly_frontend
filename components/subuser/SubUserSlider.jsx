@@ -54,97 +54,19 @@ const SubUserSlider = () => {
           path: "/user-admin",
         },
         
-        subUser?.permissions?.includes("Create Lead")? 
-        {
-          name: "Create Leads",
-          icon: GrTableAdd ,
-          path: "/user-admin/create-leads",
-        }: null,
-         subUser?.permissions?.includes("View Lead")?  {
-          name: "View Leads",
-          icon: AiOutlineFolderView,
-          path: "/user-admin/viewleads",
-        }: null,
-         subUser?.permissions?.includes("FollowUp")?  {
-          name: "Follow ups",
-          icon: MdUpcoming,
-          path: "/user-admin/followups",
-        }: null,
-
-
-        //  {
-        //   name: "All Clinets",
-        //   icon: FaUserFriends,
-        //   path: "/super-admin/clients",
-        // },
-        //  {
-        //   name: "Manage Package",
-        //   icon: IoIosPricetags,
-        //   path: "/super-admin/allpackages",
-        // },
-        // {
-        //   name: "Analytics",
-        //   icon: FiActivity,
-        //   path: "/super-admin/analytics",
-        // },
+         
     
-      ].filter(Boolean),
+      ]
     },
-    // {
-    //   title: "MANAGEMENT",
-    //   items: [
-    //     {
-    //       name: "Admins",
-    //       icon: FiUsers,
-    //       path: "/super-admin/admins",
-    //     },
-    //     {
-    //       name: "Create Admin",
-    //       icon: FiUserPlus,
-    //       path: "/super-admin/admins/create",
-    //     },
-    //     {
-    //       name: "User Admins",
-    //       icon: FiUsers,
-    //       path: "/super-admin/user-admins",
-    //     },
-    //   ],
-    // },
-    // {
-    //   title: "SYSTEM",
-    //   items: [
-    //     {
-    //       name: "Roles & Permissions",
-    //       icon: FiShield,
-    //       path: "/super-admin/permissions",
-    //     },
-    //     {
-    //       name: "Activity Logs",
-    //       icon: FiFileText,
-    //       path: "/super-admin/activity-logs",
-    //     },
-    //     {
-    //       name: "Notifications",
-    //       icon: FiBell,
-    //       path: "/super-admin/notifications",
-    //     },
-    //   ],
-    // },
-    // {
-    //   title: "PREFERENCES",
-    //   items: [
-    //     {
-    //       name: "Settings",
-    //       icon: FiSettings,
-    //       path: "/super-admin/settings",
-    //     },
-    //     {
-    //       name: "Security",
-    //       icon: FiLock,
-    //       path: "/super-admin/security",
-    //     },
-    //   ],
-    // },
+      {
+    title: "LEAD MANAGEMENT",
+    items: (subUser?.leadSetUpId || []).map((lead) => ({
+      name: lead.title,
+      icon: AiOutlineFolderView,
+      path: `/sub_user/leadsetup/${lead._id}`,
+    })),
+  },
+ 
   ];
 
   const isActive = (path) => pathname === path;

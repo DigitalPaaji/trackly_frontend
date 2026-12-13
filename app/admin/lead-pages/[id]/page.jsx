@@ -88,7 +88,7 @@ const INPUT =
 const createId = () => crypto.randomUUID();
 
 const createField = (item) => ({
-  _key: createId(),
+  _key: createId(), 
   label: item.label,
   type: item.type,
   placeholder: item.label,
@@ -226,29 +226,47 @@ const Page = () => {
   // drag state
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
+   const [mySubUser,setMySubUser]=useState([])
 
   /* ------------------------------ FETCH FIELDS ----------------------------- */
 
   const fetchMyLeads = useCallback(async () => {
     try {
-      const { data } = await axios.get(`${base_url}/admin/leadsetup/get/${id}`, {
+      const { data } = await axios.get(`${base_url}/admin/leadsetup/fields/get/${id}`, {
         withCredentials: true,
       });
 
       if (data?.success) {
-        setPageTitle(data.leadSetupData.title)
-        setAssignUser(data.leadSetupData.assignto)
-        setFields((data.leadSetupData.fields || []).map(normalizeField));
+        setPageTitle(data.leadSetup.title)
+        setAssignUser(data.leadSetup.assign_sub_user)
+        setFields((data.leadSetup.fields || []).map(normalizeField));
       } else {
         toast.error(data?.message || "Unable to load fields");
       }
     } catch (error) {
+      console.log(error)
       toast.error(error?.response?.data?.message || "Unable to load fields");
     }
   }, []);
 
+   const fetchMySubUser = async()=>{
+    try {
+    const response = await axios.get(`${base_url}/admin/subuser/getall`)
+   const data = await response.data;
+   if(data.success){
+    setMySubUser(data.subUser)
+   }
+   else{
+    setMySubUser([ ])
+  }
+} catch (error) {
+  setMySubUser([ ])
+    }
+   }
+
   useEffect(() => {
     fetchMyLeads();
+    fetchMySubUser()
   }, [id]);
 
   /* ----------------------------- FIELD ACTIONS ----------------------------- */
@@ -528,7 +546,7 @@ const Page = () => {
 
           
 
-{admin?.subuser.length === 0 ? <main className="flex min-h-[650px] items-center justify-center rounded-xl border border-gray-200 bg-white/60 p-6 shadow-xl md:p-8">
+{mySubUser.length === 0 ? <main className="flex min-h-[650px] items-center justify-center rounded-xl border border-gray-200 bg-white/60 p-6 shadow-xl md:p-8">
   <div className="mx-auto flex max-w-md flex-col items-center text-center">
 
     {/* Icon */}
@@ -779,7 +797,7 @@ const Page = () => {
         className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
       >
         <option value="">Select a sub user</option>
-        {admin.subuser.map((item) => (
+        {mySubUser.map((item) => (
           <option key={item._id} value={item._id}>
             {item.name}
           </option>

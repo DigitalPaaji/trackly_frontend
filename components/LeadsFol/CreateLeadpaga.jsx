@@ -118,12 +118,12 @@ const CreateLeadpaga = ({id}) => {
     try {
       setLoading(true);
 
-      const response = await axios.get(`${base_url}/leads/getleads/setup/${id}`);
+      const response = await axios.get(`${base_url}/admin/leadsetup/fields/get/${id}`);
       const data = response.data;
 
       if (data.success) {
         // Drop any field whose type is not supported
-        const fields = (data.setup?.fields || []).filter((field) =>
+        const fields = (data.leadSetup?.fields || []).filter((field) =>
           ALLOWED_TYPES.includes(field.type)
         );
 
@@ -268,7 +268,7 @@ const CreateLeadpaga = ({id}) => {
         .filter((item) => item.unique === true)
         .map((item) => item.label);
 
-      const response = await axios.post(`${base_url}/leads/create/${id}`, {
+      const response = await axios.post(`${base_url}/admin/leads/create/${id}`, {
         fields,
         uniqueFields,
       });

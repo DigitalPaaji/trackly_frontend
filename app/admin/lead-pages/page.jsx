@@ -33,7 +33,7 @@ const Page = () => {
       setLoading(true);
 
       const response = await axios.get(
-        `${base_url}/admin/leadsetup/getall/setup`
+        `${base_url}/admin/leadsetup/fields/get`
       );
 
       if (response.data.success) {
@@ -64,6 +64,10 @@ const Page = () => {
       year: "numeric",
     });
   };
+
+
+console.log(forms)
+
 
   return (
     <div className="h-screen overflow-auto bg-gray-50 p-4 sm:p-6 lg:p-8">
@@ -224,13 +228,13 @@ const Page = () => {
 
 
                       <td className="px-6 py-4">
-                        {form.assignto ? (
+                        {form.assign_sub_user.name ? (
                           <div className="flex items-center gap-2.5">
                             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-purple-100 text-xs font-bold text-purple-700">
-                              {form.assignto.charAt(0).toUpperCase()}
+                              {form.assign_sub_user.name.charAt(0).toUpperCase()}
                             </div>
                             <span className="text-sm font-medium text-gray-700">
-                              {form.assignto}
+                              {form.assign_sub_user.name}
                             </span>
                           </div>
                         ) : (

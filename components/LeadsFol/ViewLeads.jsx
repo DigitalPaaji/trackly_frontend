@@ -167,7 +167,7 @@ const ViewLeadsContent = () => {
         if (status) params.set("status", status);
 
         const response = await axios.get(
-          `${base_url}/leads/getleads/all/${id}?${params}`,
+          `${base_url}/admin/leads/getleads/all/${id}?${params}`,
           { signal }
         );
         const data = response.data;

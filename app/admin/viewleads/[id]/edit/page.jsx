@@ -177,7 +177,7 @@ const Page = () => {
       setLoading(true);
       setErrors({});
 
-      const leadResponse =  await axios.get(`${base_url}/leads/getlead/${id}?apitype=edit`)
+      const leadResponse =  await axios.get(`${base_url}/admin/leads/getmylead/${id}?apitype=edit`)
       
 
       if (!leadResponse.data.success) {
@@ -381,7 +381,7 @@ const Page = () => {
 
       // Change this URL/method if your backend uses a different update route
       const response = await axios.put(
-        `${base_url}/leads/update/${id}`,
+        `${base_url}/admin/leads/update/${id}`,
         payload
       );
 

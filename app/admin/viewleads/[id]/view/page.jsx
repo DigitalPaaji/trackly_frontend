@@ -157,7 +157,7 @@ const LeadDetailPage = () => {
     try {
       setLoading(true)
       setError('')
-      const response = await axios.get(`${base_url}/leads/getlead/${id}`)
+      const response = await axios.get(`${base_url}/admin/leads/getmylead/${id}`)
       setLead(response.data.lead)
     } catch (err) {
       setError(err?.response?.data?.message || 'Could not load this lead. Check your connection and try again.')

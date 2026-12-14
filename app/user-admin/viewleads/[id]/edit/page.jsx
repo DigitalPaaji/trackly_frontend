@@ -33,7 +33,7 @@ import {
   FiActivity,
 } from "react-icons/fi";
 import { useSelector } from "react-redux";
-import FollowUp from "@/components/LeadsFol/FollowUp";
+import FollowUp from "@/components/LeadsFol/FollowUpUser";
 
 // Supported field types
 const ALLOWED_TYPES = [

@@ -32,7 +32,7 @@ import {
   FiUserCheck,
   FiActivity,
 } from "react-icons/fi";
-import FollowUp from "@/components/LeadsFol/FollowUp";
+import FollowUpUser from "@/components/LeadsFol/FollowUpUser";
 
 // Supported field types
 const ALLOWED_TYPES = [
@@ -725,7 +725,7 @@ const Page = () => {
 
 
       <div className="mx-auto max-w-5xl ">
-   <FollowUp   leadId={id} />
+   <FollowUpUser   leadId={id} />
 
         {/* Header */}
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">

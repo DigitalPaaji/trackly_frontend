@@ -29,6 +29,7 @@ import { IoIosPricetags } from "react-icons/io";
 import { GrTableAdd } from "react-icons/gr";
 import { AiOutlineFolderView } from "react-icons/ai";
 import { MdUpcoming } from "react-icons/md";
+import { RiChatFollowUpFill } from "react-icons/ri";
 
 
 
@@ -51,7 +52,7 @@ const SubUserSlider = () => {
         {
           name: "Dashboard",
           icon: FiGrid,
-          path: "/user-admin",
+          path: "/sub_user",
         },
         
          
@@ -66,7 +67,19 @@ const SubUserSlider = () => {
       path: `/sub_user/leadsetup/${lead._id}`,
     })),
   },
- 
+    {
+      title: "FollowUps",
+      items: [
+        {
+          name: "Followups",
+          icon: RiChatFollowUpFill,
+          path: "/sub_user/followups",
+        },
+        
+         
+    
+      ]
+    },
   ];
 
   const isActive = (path) => pathname === path;
@@ -76,7 +89,7 @@ const SubUserSlider = () => {
       setLoggingOut(true);
 
       await axios.get(
-        `${base_url}/subuser/auth/logout`,
+        `${base_url}/sub_user/auth/logout`,
         { withCredentials: true }
       );
 
@@ -101,10 +114,10 @@ const SubUserSlider = () => {
 
         <div>
           <h2 className="text-[17px] font-bold tracking-tight text-gray-900">
-            AdminPanel
+            UserPanel
           </h2>
           <p className="text-[11px] font-medium tracking-wide text-gray-400">
-            SUPER ADMIN
+           User 
           </p>
         </div>
 

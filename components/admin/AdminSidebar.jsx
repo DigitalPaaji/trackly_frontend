@@ -71,44 +71,44 @@ const AdminSidebar = () => {
           path: "/admin/subusers",
         },
          {
-          name: "Wallet & Package",
+          name: "Follow ups",
           icon: FaUserFriends,
-          path: "/admin/packages",
+          path: "/admin/followups",
         },
     
       ],
     },
-    {
-      title: "LEADS MANAGEMENT",
-      items: [
-        {
-          name: "Create Leads",
-          icon: GrTableAdd,
-          path: "/admin/createleads",
-        },
+    // {
+    //   title: "LEADS MANAGEMENT",
+    //   items: [
+    //     {
+    //       name: "Create Leads",
+    //       icon: GrTableAdd,
+    //       path: "/admin/createleads",
+    //     },
 
-         {
-          name: "View Leads",
-          icon: AiOutlineFolderView,
-          path: "/admin/viewleads",
-        },
-         {
-          name: "Follow ups",
-          icon: MdUpcoming,
-          path: "/admin/followups",
-        }
-        // {
-        //   name: "Create Admin",
-        //   icon: FiUserPlus,
-        //   path: "/super-admin/admins/create",
-        // },
-        // {
-        //   name: "User Admins",
-        //   icon: FiUsers,
-        //   path: "/super-admin/user-admins",
-        // },
-      ],
-    },
+    //      {
+    //       name: "View Leads",
+    //       icon: AiOutlineFolderView,
+    //       path: "/admin/viewleads",
+    //     },
+    //      {
+    //       name: "Follow ups",
+    //       icon: MdUpcoming,
+    //       path: "/admin/followups",
+    //     }
+    //     // {
+    //     //   name: "Create Admin",
+    //     //   icon: FiUserPlus,
+    //     //   path: "/super-admin/admins/create",
+    //     // },
+    //     // {
+    //     //   name: "User Admins",
+    //     //   icon: FiUsers,
+    //     //   path: "/super-admin/user-admins",
+    //     // },
+    //   ],
+    // },
     // {
     //   title: "SYSTEM",
     //   items: [
@@ -181,7 +181,7 @@ const AdminSidebar = () => {
             AdminPanel
           </h2>
           <p className="text-[11px] font-medium tracking-wide text-gray-400">
-            SUPER ADMIN
+            ADMIN
           </p>
         </div>
 

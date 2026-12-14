@@ -74,7 +74,7 @@ const Page = () => {
       setError("");
 
       const response = await axios.get(
-        `${base_url}/followups/upcoming-followups`,
+        `${base_url}/admin/followups/upcoming-followups`,
         {
           params: { type: activeTab },
           withCredentials: true,

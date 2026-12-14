@@ -65,6 +65,7 @@ const UserCompo = () => {
             page: pageNo,
             limit: PAGE_LIMIT,
             search: search.trim(),
+            role:"user"
           },
           withCredentials: true,
         }

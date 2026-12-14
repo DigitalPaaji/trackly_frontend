@@ -24,8 +24,10 @@ import {
 } from "react-icons/fi";
 import { RemoveSuperAdmin } from "../Store/superAdmin/SuperadminSlice";
 import { base_url } from "../utils";
-import { FaUserFriends } from "react-icons/fa";
-import { IoIosPricetags } from "react-icons/io";
+import { FaUserCircle, FaUserFriends } from "react-icons/fa";
+import { IoIosPricetags, IoMdPersonAdd } from "react-icons/io";
+import { GrUserAdmin } from "react-icons/gr";
+import { BiSolidPackage } from "react-icons/bi";
 
  
 
@@ -50,39 +52,22 @@ const Sidebar = () => {
           icon: FiGrid,
           path: "/super-admin",
         },
-
+ {
+          name: "Create Users +",
+          icon: IoMdPersonAdd,
+          path: "/super-admin/create_user",
+        },
 
         {
           name: "Users",
-          icon: FiGrid,
+          icon: FaUserCircle,
           path: "/super-admin/my_users",
         },
-
-
-
-
-
-        // {
-        //   name: "Create Admin",
-        //   icon: FiActivity,
-        //   path: "/super-admin/create-admin",
-        // },
-        //  {
-        //   name: "All Clinets",
-        //   icon: FaUserFriends,
-        //   path: "/super-admin/clients",
-        // },
-        //  {
-        //   name: "Manage Package",
-        //   icon: IoIosPricetags,
-        //   path: "/super-admin/allpackages",
-        // },
-        // {
-        //   name: "Analytics",
-        //   icon: FiActivity,
-        //   path: "/super-admin/analytics",
-        // },
-    
+           {
+          name: "Admins",
+          icon: GrUserAdmin,
+          path: "/super-admin/my_admins",
+        },
       ],
     },
       {
@@ -90,16 +75,16 @@ const Sidebar = () => {
       items: [
         {
           name: "User package",
-          icon: FiGrid,
+          icon: BiSolidPackage,
           path: "/super-admin/package/user",
         },
         {
           name: "Admin Package",
           icon: FiActivity,
-          path: "/super-admin/create-admin",
+          path: "/super-admin/package/admin",
         },
        
-      
+       
     
       ],
     },

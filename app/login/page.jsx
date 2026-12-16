@@ -112,8 +112,8 @@ const LoginPage = () => {
 
             <div className="flex items-center gap-3">
 
-              <div className="w-12 h-12 bg-white/10 border border-white/15 rounded-2xl flex items-center justify-center">
-                <FiLayers size={24} />
+              <div className=" p-3 bg-white/10 border border-white/15 rounded-2xl flex items-center justify-center">
+              <img src="/logo.webp" alt="" className="h-10"  />
               </div>
 
               <div>

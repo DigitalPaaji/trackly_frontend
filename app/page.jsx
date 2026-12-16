@@ -356,8 +356,8 @@ export default function Home() {
       <header className="fixed left-0 top-0 z-50 w-full border-b border-white/[0.07] bg-[#080d19]/85 backdrop-blur-2xl">
         <nav className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 shadow-lg shadow-blue-500/20">
-              <FaBullseye size={20} />
+            <div className="">
+              <img src="/logo.webp" alt="logo" className="h-9" />
             </div>
             <span className="text-xl font-extrabold tracking-tight">Trackly<span className="text-blue-400">CRM</span></span>
           </Link>

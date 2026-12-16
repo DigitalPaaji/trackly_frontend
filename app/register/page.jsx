@@ -22,24 +22,13 @@ import {
   FiAlertCircle,
   FiLoader,
   FiBriefcase,
+  FiZap,
 } from "react-icons/fi";
 import { toast } from "react-toastify";
 
 const OTP_LENGTH = 6;
-const EMPTY_OTP = Array(OTP_LENGTH).fill("");
-
-const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 hover:border-gray-400 focus:border-purple-600 focus:ring-2 focus:ring-purple-100";
-
+const createEmptyOtp = () => Array(OTP_LENGTH).fill("");
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const Page = () => {
-  return (
-    <Suspense fallback="login">
-      <RegisterPage />
-    </Suspense>
-  );
-};
 
 const BUSINESS_CATEGORIES = [
   "Retail & Shopping",
@@ -56,21 +45,59 @@ const BUSINESS_CATEGORIES = [
   "Other",
 ];
 
+const inputClass =
+  "h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10";
+
+const Field = ({ label, htmlFor, icon: Icon, children }) => (
+  <div className="min-w-0">
+    <label
+      htmlFor={htmlFor}
+      className="mb-1.5 block text-xs font-bold text-slate-700"
+    >
+      {label}
+      <span className="ml-1 text-rose-500">*</span>
+    </label>
+
+    <div className="relative">
+      {Icon && (
+        <Icon
+          size={16}
+          className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-400"
+        />
+      )}
+      {children}
+    </div>
+  </div>
+);
+
+const Page = () => (
+  <Suspense
+    fallback={
+      <div className="flex h-screen items-center justify-center bg-slate-50">
+        <FiLoader className="animate-spin text-violet-600" size={28} />
+      </div>
+    }
+  >
+    <RegisterPage />
+  </Suspense>
+);
+
 const RegisterPage = () => {
   const router = useRouter();
-  const quries = useSearchParams();
+  const queries = useSearchParams();
+  const adminId = queries.get("sid") || null;
+
   const [step, setStep] = useState(1);
-  const adminId = quries.get("sid") || null;
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     password: "",
-      businessCategory: "",
+    businessCategory: "",
   });
 
-  // OTP is stored as an array of single digits so each box keeps its position
-  const [otp, setOtp] = useState(EMPTY_OTP);
+  const [otp, setOtp] = useState(createEmptyOtp);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -82,28 +109,30 @@ const RegisterPage = () => {
   const otpRefs = useRef([]);
   const otpValue = otp.join("");
 
-  // OTP resend countdown
   useEffect(() => {
     if (countdown <= 0) return;
 
-    const timer = setTimeout(() => {
-      setCountdown((prev) => prev - 1);
-    }, 1000);
-
+    const timer = setTimeout(() => setCountdown((prev) => prev - 1), 1000);
     return () => clearTimeout(timer);
   }, [countdown]);
 
-  // Lock page scroll while the popup is open
+  useEffect(() => {
+    if (step === 2) {
+      otpRefs.current[0]?.focus();
+    }
+  }, [step]);
+
   useEffect(() => {
     if (!showSuccessModal) return;
+
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = previous;
     };
   }, [showSuccessModal]);
 
-  // Form inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -112,12 +141,11 @@ const RegisterPage = () => {
       [name]: name === "phone" ? value.replace(/\D/g, "").slice(0, 10) : value,
     }));
 
-    setError("");
+    if (error) setError("");
   };
 
   const sendOtp = async (e) => {
     e.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -152,38 +180,69 @@ const RegisterPage = () => {
     try {
       const response = await axios.post(
         `${base_url}/user/auth/account-requests`,
-        { name, phone, password, email },
+        { name, phone, password, email }
       );
 
-      setFormData((prev) => ({ ...prev, name, email, phone }));
+      setFormData((prev) => ({
+        ...prev,
+        name,
+        email,
+        phone,
+      }));
 
-      setOtp(EMPTY_OTP);
+      setOtp(createEmptyOtp());
       setStep(2);
       setCountdown(60);
 
       setSuccess(
-        response.data?.message || "Verification code sent successfully.",
+        response.data?.message || "Verification code sent successfully."
       );
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          "Unable to send verification code. Please try again.",
+          "Unable to send verification code. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // OTP handling
   const handleOtpChange = (index, e) => {
-    const digit = e.target.value.replace(/\D/g, "").slice(-1);
-    if (!digit) return;
+    const digits = e.target.value.replace(/\D/g, "");
+
+    if (!digits) {
+      setOtp((prev) => {
+        const next = [...prev];
+        next[index] = "";
+        return next;
+      });
+      return;
+    }
+
+    // Handle SMS autofill or multi-digit input
+    if (digits.length > 1) {
+      const next = [...otp];
+      digits
+        .slice(0, OTP_LENGTH - index)
+        .split("")
+        .forEach((digit, offset) => {
+          next[index + offset] = digit;
+        });
+
+      setOtp(next);
+      setError("");
+
+      const nextFocus = Math.min(index + digits.length, OTP_LENGTH - 1);
+      otpRefs.current[nextFocus]?.focus();
+      return;
+    }
 
     setOtp((prev) => {
       const next = [...prev];
-      next[index] = digit;
+      next[index] = digits;
       return next;
     });
+
     setError("");
 
     if (index < OTP_LENGTH - 1) {
@@ -193,8 +252,6 @@ const RegisterPage = () => {
 
   const handleOtpKeyDown = (index, e) => {
     if (e.key === "Backspace") {
-      e.preventDefault();
-
       if (otp[index]) {
         setOtp((prev) => {
           const next = [...prev];
@@ -207,6 +264,7 @@ const RegisterPage = () => {
           next[index - 1] = "";
           return next;
         });
+
         otpRefs.current[index - 1]?.focus();
       }
     }
@@ -230,7 +288,7 @@ const RegisterPage = () => {
 
     if (!pasted) return;
 
-    const next = [...EMPTY_OTP];
+    const next = createEmptyOtp();
     pasted.split("").forEach((digit, i) => {
       next[i] = digit;
     });
@@ -241,10 +299,8 @@ const RegisterPage = () => {
     otpRefs.current[Math.min(pasted.length, OTP_LENGTH - 1)]?.focus();
   };
 
-  // Verify OTP
   const verifyOtp = async (e) => {
     e.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -261,24 +317,21 @@ const RegisterPage = () => {
         phone: formData.phone.trim(),
         password: formData.password,
         email: formData.email.trim().toLowerCase(),
-        bizcategory: formData.businessCategory.trim().toLowerCase(),
+        bizcategory: formData.businessCategory.trim(),
         otp: otpValue,
-
         adminId,
       });
 
-      // Show the "account in process" popup instead of redirecting right away
       setShowSuccessModal(true);
     } catch (err) {
       setError(
-        err.response?.data?.message || "Verification failed. Please try again.",
+        err.response?.data?.message || "Verification failed. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
-  // Resend OTP
   const resendOtp = async () => {
     if (countdown > 0 || resending) return;
 
@@ -294,19 +347,19 @@ const RegisterPage = () => {
           phone: formData.phone.trim(),
           password: formData.password,
           email: formData.email.trim().toLowerCase(),
-        },
+        }
       );
 
-      setOtp(EMPTY_OTP);
+      setOtp(createEmptyOtp());
       setCountdown(60);
       otpRefs.current[0]?.focus();
 
       setSuccess(
-        response.data?.message || "A new verification code has been sent.",
+        response.data?.message || "A new verification code has been sent."
       );
     } catch (err) {
       setError(
-        err.response?.data?.message || "Unable to resend verification code.",
+        err.response?.data?.message || "Unable to resend verification code."
       );
     } finally {
       setResending(false);
@@ -315,411 +368,371 @@ const RegisterPage = () => {
 
   const goBack = () => {
     setStep(1);
-    setOtp(EMPTY_OTP);
+    setOtp(createEmptyOtp());
     setError("");
     setSuccess("");
   };
 
-  const goToLogin = () => {
-    router.push("/login");
-  };
+  const goToLogin = () => router.push("/login");
 
   return (
-    <main className="min-h-screen bg-[#f0ebf8] px-4 py-8 sm:py-12">
-      <div className="mx-auto w-full max-w-[650px]">
-        {/* Brand */}
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-700 text-white shadow-sm">
-              <FiShield size={21} />
-            </div>
+    <main className="h-[100dvh] w-full overflow-hidden bg-[#f6f7fb] text-slate-900">
+      <div className="relative mx-auto grid h-full w-full max-w-[1600px] grid-cols-1 lg:grid-cols-[0.85fr_1.15fr]">
+        {/* LEFT BRAND SECTION */}
+        <aside className="relative hidden h-full flex-col justify-between overflow-hidden bg-[#17152f] px-10 py-7 text-white xl:px-14 lg:flex">
+          <div className="absolute -right-32 top-10 h-80 w-80 rounded-full border border-white/10" />
+          <div className="absolute -right-16 top-28 h-56 w-56 rounded-full border border-white/10" />
+          <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
 
-            <div>
-              <h2 className="text-lg font-bold tracking-tight text-gray-900">
-                Trackly CRM
-              </h2>
-              <p className="text-xs text-gray-500">
-                Business management platform
-              </p>
-            </div>
-          </div>
-
-          <span className="rounded-full border border-purple-200 bg-white px-3 py-1.5 text-xs font-medium text-purple-700">
-            Registration
-          </span>
-        </div>
-
-        {/* Progress */}
-        <div className="mb-4 rounded-xl border border-purple-100 bg-white p-4 shadow-sm">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-sm font-semibold text-gray-800">
-              {step === 1 ? "Account information" : "Phone verification"}
-            </span>
-
-            <span className="text-xs font-medium text-purple-700">
-              Step {step} of 2
-            </span>
-          </div>
-
-          <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-            <div
-              className="h-full rounded-full bg-purple-600 transition-all duration-500"
-              style={{ width: step === 1 ? "50%" : "100%" }}
+          <div className="relative z-10">
+            <img
+              src="/logo.webp"
+              alt="TracklyCRM"
+              className="h-14 object-contain object-left"
             />
           </div>
-        </div>
 
-        {/* Form header */}
-        <div className="relative mb-4 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-          <div className="h-2 bg-purple-700" />
-
-          <div className="p-6 sm:p-8">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-              <FiFileText size={24} />
+          <div className="relative z-10 max-w-lg">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-white/5 px-3 py-1.5 text-[10px] font-bold tracking-widest text-violet-200">
+              <FiZap className="text-amber-300" />
+              SMARTER BUSINESS MANAGEMENT
             </div>
 
-            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-              {step === 1 ? "Create your account" : "Verify your mobile number"}
+            <h1 className="text-4xl font-bold leading-tight xl:text-5xl">
+              Build stronger
+              <span className="block bg-gradient-to-r from-violet-300 to-indigo-200 bg-clip-text text-transparent">
+                customer relationships.
+              </span>
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-gray-600">
-              {step === 1
-                ? "Welcome to Digital Paaji! Fill out the registration form below to create your account and get started."
-                : "One last step! Enter the 6-digit verification code sent to your registered mobile number."}
+            <p className="mt-5 max-w-sm text-sm leading-6 text-slate-300">
+              Bring your leads, follow-ups and customer conversations together
+              in one organized workspace.
             </p>
 
-            <div className="mt-5 flex items-center gap-2 border-t border-gray-100 pt-4 text-xs text-gray-500">
-              <FiLock size={14} className="text-purple-600" />
-              Your information is securely protected.
-              <span className="ml-auto text-red-500">* Required</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Alerts */}
-        {error && (
-          <div
-            role="alert"
-            className="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-          >
-            <FiAlertCircle className="mt-0.5 shrink-0" size={18} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {success && (
-          <div
-            role="status"
-            className="mb-4 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-          >
-            <FiCheckCircle className="mt-0.5 shrink-0" size={18} />
-            <span>{success}</span>
-          </div>
-        )}
-
-        {/* Step 1: Registration */}
-        {step === 1 ? (
-          <form onSubmit={sendOtp} className="space-y-4" noValidate>
-            {/* Personal information */}
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-6 border-b border-gray-100 pb-4">
-                <h3 className="text-base font-semibold text-gray-900">
-                  Personal information
-                </h3>
-                <p className="mt-1 text-xs text-gray-500">
-                  Enter your basic contact information.
-                </p>
-              </div>
-
-              <div className="mb-6">
-                <label
-                  htmlFor="name"
-                  className="mb-2 block text-sm font-medium text-gray-800"
+            <div className="mt-8 space-y-4">
+              {[
+                "Keep every lead organized",
+                "Never miss an important follow-up",
+                "Understand your business pipeline",
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="flex items-center gap-3 text-sm text-slate-200"
                 >
-                  Full name <span className="text-red-500">*</span>
-                </label>
-
-                <div className="relative">
-                  <FiUser
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                    size={18}
-                  />
-
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Enter your full name"
-                    autoComplete="name"
-                    required
-                    className={`${inputClass} pl-11`}
-                  />
-                </div>
-              </div>
-
-              <div className="mb-6">
-                <label
-                  htmlFor="email"
-                  className="mb-2 block text-sm font-medium text-gray-800"
-                >
-                  Email address <span className="text-red-500">*</span>
-                </label>
-
-                <div className="relative">
-                  <FiMail
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                    size={18}
-                  />
-
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="name@company.com"
-                    autoComplete="email"
-                    required
-                    className={`${inputClass} pl-11`}
-                  />
-                </div>
-
-                <p className="mt-2 text-xs text-gray-500">
-                  We will email you once your account is ready.
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="phone"
-                  className="mb-2 block text-sm font-medium text-gray-800"
-                >
-                  Mobile number <span className="text-red-500">*</span>
-                </label>
-
-                <div className="relative">
-                  <FiPhone
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                    size={18}
-                  />
-
-                  <span className="absolute left-11 top-1/2 -translate-y-1/2 border-r border-gray-200 pr-3 text-sm font-medium text-gray-600">
-                    +91
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
+                    <FiCheck size={14} />
                   </span>
-
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    inputMode="numeric"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    placeholder="98765 43210"
-                    autoComplete="tel-national"
-                    maxLength={10}
-                    required
-                    className={`${inputClass} pl-[5.5rem]`}
-                  />
+                  {item}
                 </div>
-
-                <p className="mt-2 text-xs text-gray-500">
-                  A verification code will be sent to this number.
-                </p>
-              </div>
+              ))}
             </div>
+          </div>
 
-            {/* Account security */}
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-6 border-b border-gray-100 pb-4">
-                <h3 className="text-base font-semibold text-gray-900">
-                  Account security
-                </h3>
-                <p className="mt-1 text-xs text-gray-500">
-                  Create a secure password for your account.
-                </p>
-              </div>
+          <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-4 text-[11px] text-slate-400">
+            <span>© {new Date().getFullYear()} TracklyCRM</span>
+            <span className="flex items-center gap-2">
+              <FiShield />
+              Secure registration
+            </span>
+          </div>
+        </aside>
 
-              <div>
-                <label
-                  htmlFor="password"
-                  className="mb-2 block text-sm font-medium text-gray-800"
-                >
-                  Create password <span className="text-red-500">*</span>
-                </label>
+        {/* RIGHT FORM SECTION */}
+        <section className="flex h-full min-h-0 flex-col overflow-y-auto px-4 py-3 sm:px-8 lg:px-10 xl:px-14">
+          {/* HEADER */}
+          <header className="mx-auto flex w-full max-w-2xl shrink-0 items-center justify-between">
+            <img
+              src="/logo.webp"
+              alt="TracklyCRM"
+              className="h-9 max-w-[140px] object-contain object-left lg:hidden"
+            />
 
-                <div className="relative">
-                  <FiLock
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                    size={18}
-                  />
-
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Enter at least 8 characters"
-                    autoComplete="new-password"
-                    minLength={8}
-                    required
-                    className={`${inputClass} pr-12 pl-11`}
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
-                  >
-                    {showPassword ? (
-                      <FiEyeOff size={18} />
-                    ) : (
-                      <FiEye size={18} />
-                    )}
-                  </button>
-                </div>
-
-                <p className="mt-2 text-xs text-gray-500">
-                  Use at least 8 characters to keep your account secure.
-                </p>
-              </div>
-            </div>
-
-{/* Business Information */}
-<div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-
-  <div className="mb-6 flex items-center gap-3 border-b border-gray-100 pb-4">
-    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-      <FiBriefcase size={22} />
-    </div>
-
-    <div>
-      <h3 className="text-base font-semibold text-gray-900">
-        Business Information
-      </h3>
-      <p className="mt-1 text-xs text-gray-500">
-        Tell us what type of business you operate.
-      </p>
-    </div>
-  </div>
-
-  <div>
-    <label
-      htmlFor="businessCategory"
-      className="mb-2 block text-sm font-medium text-gray-800"
-    >
-      Select Business Category
-      <span className="ml-1 text-red-500">*</span>
-    </label>
-
-    <div className="relative">
-      <FiBriefcase
-        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-        size={18}
-      />
-
-      <select
-        id="businessCategory"
-        name="businessCategory"
-        value={formData.businessCategory}
-        onChange={handleChange}
-        required
-        className="w-full appearance-none rounded-lg border border-gray-300 bg-white py-3 pl-11 pr-10 text-sm text-gray-800 outline-none transition hover:border-gray-400 focus:border-purple-600 focus:ring-2 focus:ring-purple-100"
-      >
-        <option value="">Choose your business category</option>
-
-        {BUSINESS_CATEGORIES.map((category) => (
-          <option key={category} value={category}>
-            {category}
-          </option>
-        ))}
-      </select>
-
-      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400">
-        ▼
-      </span>
-    </div>
-
-    <p className="mt-2 text-xs text-gray-500">
-      Select the category that best describes your business.
-    </p>
-  </div>
-
-  <div className="mt-5 flex items-start gap-2 rounded-lg bg-purple-50 p-3">
-    <FiCheckCircle className="mt-0.5 shrink-0 text-purple-600" />
-
-    <p className="text-xs leading-5 text-purple-800">
-      This helps us customize your CRM experience and provide
-      relevant business features.
-    </p>
-  </div>
-
-</div>
-
-            {/* Submit */}
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="ml-auto text-xs text-slate-500 sm:text-sm">
+              Already registered?{" "}
               <button
-                type="submit"
-                disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200 disabled:cursor-not-allowed disabled:opacity-60"
+                type="button"
+                onClick={goToLogin}
+                className="font-bold text-violet-700 hover:text-violet-900"
               >
-                {loading ? (
-                  <>
-                    <FiLoader className="animate-spin" size={18} />
-                    Sending verification code...
-                  </>
-                ) : (
-                  <>
-                    Send verification code
-                    <FiArrowRight size={18} />
-                  </>
-                )}
+                Sign in
               </button>
-
-              <p className="mt-4 text-center text-xs text-gray-500">
-                By submitting this form, you agree to our Terms of Service and
-                Privacy Policy.
-              </p>
             </div>
-          </form>
-        ) : (
-          /* Step 2: OTP verification */
-          <form onSubmit={verifyOtp} className="space-y-4">
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-6 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
-                  <FiPhone size={22} />
-                </div>
+          </header>
 
+          {/* FORM CONTENT */}
+          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center py-3">
+            {/* TITLE */}
+            <div className="mb-4 shrink-0">
+              <div className="mb-2 flex items-center justify-between">
                 <div>
-                  <h3 className="font-semibold text-gray-900">
-                    Mobile verification
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Verification code sent to +91 {formData.phone}
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-violet-600">
+                    Get started
+                  </p>
+
+                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                    {step === 1 ? "Create your account" : "Verify your number"}
+                  </h2>
+
+                  <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                    {step === 1
+                      ? "Enter your details to set up your TracklyCRM workspace."
+                      : `We sent a 6-digit verification code to +91 ${formData.phone}.`}
                   </p>
                 </div>
+
+                <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700 sm:flex">
+                  {step === 1 ? <FiUser size={22} /> : <FiPhone size={22} />}
+                </div>
               </div>
 
-              <div className="rounded-lg bg-gray-50 p-4">
-                <p className="text-sm text-gray-600">
-                  We have sent a one-time password (OTP) to your mobile number.
-                  Please enter it below to complete your registration.
+              <div className="rounded-full bg-slate-200 p-0.5">
+                <div
+                  className="h-1.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-500 transition-all duration-500"
+                  style={{
+                    width: step === 1 ? "50%" : "100%",
+                  }}
+                />
+              </div>
+
+              <div className="mt-1.5 flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span
+                  className={
+                    step === 1 ? "text-violet-700" : "text-emerald-600"
+                  }
+                >
+                  01 · Your details
+                </span>
+                <span className={step === 2 ? "text-violet-700" : ""}>
+                  02 · Verification
+                </span>
+              </div>
+            </div>
+
+            {/* ERROR */}
+            {error && (
+              <div className="mb-3 flex shrink-0 items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                <FiAlertCircle size={16} />
+                {error}
+              </div>
+            )}
+
+            {success && (
+              <div className="mb-3 flex shrink-0 items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                <FiCheckCircle size={16} />
+                {success}
+              </div>
+            )}
+
+            {/* REGISTRATION FORM */}
+            {step === 1 ? (
+              <form
+                onSubmit={sendOtp}
+                noValidate
+                className="shrink-0 rounded-2xl border border-white bg-white p-4 shadow-[0_15px_50px_-25px_rgba(30,27,75,0.25)] ring-1 ring-slate-200/70 sm:p-6"
+              >
+                <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
+                    <FiFileText size={17} />
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-bold text-slate-900">
+                      Personal details
+                    </h3>
+                    <p className="text-[10px] text-slate-500">
+                      Tell us a little about yourself.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
+                  <Field label="Full name" htmlFor="name" icon={FiUser}>
+                    <input
+                      id="name"
+                      name="name"
+                      type="text"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Your full name"
+                      autoComplete="name"
+                      required
+                      className={`${inputClass} pl-10`}
+                    />
+                  </Field>
+
+                  <Field label="Email address" htmlFor="email" icon={FiMail}>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="name@company.com"
+                      autoComplete="email"
+                      required
+                      className={`${inputClass} pl-10`}
+                    />
+                  </Field>
+
+                  <Field label="Mobile number" htmlFor="phone" icon={FiPhone}>
+                    <span className="pointer-events-none absolute left-10 top-1/2 z-10 -translate-y-1/2 border-r border-slate-200 pr-2 text-xs font-bold text-slate-600">
+                      +91
+                    </span>
+
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      inputMode="numeric"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="98765 43210"
+                      autoComplete="tel-national"
+                      maxLength={10}
+                      required
+                      className={`${inputClass} pl-[4.6rem]`}
+                    />
+                  </Field>
+
+                  <Field
+                    label="Business category"
+                    htmlFor="businessCategory"
+                    icon={FiBriefcase}
+                  >
+                    <select
+                      id="businessCategory"
+                      name="businessCategory"
+                      value={formData.businessCategory}
+                      onChange={handleChange}
+                      required
+                      className={`${inputClass} appearance-none pl-10 pr-8`}
+                    >
+                      <option value="">Select category</option>
+
+                      {BUSINESS_CATEGORIES.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </select>
+
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                      ▼
+                    </span>
+                  </Field>
+                </div>
+
+                {/* PASSWORD */}
+                <div className="mb-3 mt-4 border-t border-slate-100 pt-3">
+                  <div className="mb-3 flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                      <FiLock size={16} />
+                    </div>
+
+                    <div>
+                      <h3 className="text-xs font-bold text-slate-900">
+                        Account security
+                      </h3>
+                      <p className="text-[10px] text-slate-500">
+                        Minimum 8 characters required.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Field label="Password" htmlFor="password" icon={FiLock}>
+                    <input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      value={formData.password}
+                      onChange={handleChange}
+                      placeholder="Create a strong password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      required
+                      className={`${inputClass} pl-10 pr-12`}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+                    >
+                      {showPassword ? (
+                        <FiEyeOff size={16} />
+                      ) : (
+                        <FiEye size={16} />
+                      )}
+                    </button>
+                  </Field>
+                </div>
+
+                {/* SECURITY INFO */}
+                <div className="mb-3 flex items-center gap-2 rounded-lg bg-violet-50 px-3 py-2">
+                  <FiShield className="shrink-0 text-violet-700" size={15} />
+                  <p className="text-[10px] text-violet-900">
+                    Your information is protected and used to configure your CRM
+                    workspace.
+                  </p>
+                </div>
+
+                {/* SUBMIT */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-600 px-4 text-sm font-bold text-white shadow-lg shadow-violet-600/20 transition hover:from-violet-800 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? (
+                    <>
+                      <FiLoader className="animate-spin" size={17} />
+                      Sending verification code...
+                    </>
+                  ) : (
+                    <>
+                      Continue to verification
+                      <FiArrowRight
+                        size={17}
+                        className="transition group-hover:translate-x-1"
+                      />
+                    </>
+                  )}
+                </button>
+
+                <p className="mt-2 text-center text-[9px] text-slate-400">
+                  By continuing, you agree to our Terms of Service and Privacy
+                  Policy.
                 </p>
-              </div>
+              </form>
+            ) : (
+              /* OTP FORM */
+              <form
+                onSubmit={verifyOtp}
+                className="shrink-0 rounded-2xl border border-white bg-white p-5 shadow-[0_15px_50px_-25px_rgba(30,27,75,0.25)] ring-1 ring-slate-200/70 sm:p-7"
+              >
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                  <FiShield size={27} />
+                </div>
 
-              <div className="mt-7">
-                <label className="mb-4 block text-sm font-semibold text-gray-800">
-                  Enter 6-digit verification code
-                </label>
+                <div className="text-center">
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Enter verification code
+                  </h3>
+
+                  <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-slate-500">
+                    We’ve sent a one-time password to{" "}
+                    <span className="font-bold text-slate-800">
+                      +91 {formData.phone}
+                    </span>
+                    . Enter it below to verify your mobile number.
+                  </p>
+                </div>
 
                 <div
-                  className="flex justify-between gap-2 sm:gap-3"
+                  className="mx-auto mt-6 grid max-w-md grid-cols-6 gap-2 sm:gap-3"
                   onPaste={handleOtpPaste}
                 >
                   {otp.map((digit, index) => (
@@ -731,168 +744,153 @@ const RegisterPage = () => {
                       type="text"
                       inputMode="numeric"
                       autoComplete={index === 0 ? "one-time-code" : "off"}
-                      maxLength={1}
+                      maxLength={index === 0 ? OTP_LENGTH : 1}
                       value={digit}
                       onChange={(e) => handleOtpChange(index, e)}
                       onKeyDown={(e) => handleOtpKeyDown(index, e)}
                       onFocus={(e) => e.target.select()}
                       aria-label={`OTP digit ${index + 1}`}
-                      className="h-14 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white text-center text-xl font-bold text-gray-900 outline-none transition focus:border-purple-600 focus:ring-2 focus:ring-purple-100 sm:h-16 sm:text-2xl"
+                      className="h-12 min-w-0 rounded-xl border border-slate-200 bg-slate-50 text-center text-xl font-bold text-slate-900 outline-none transition focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10 sm:h-14"
                     />
                   ))}
                 </div>
 
-                <p className="mt-3 text-xs text-gray-500">
-                  Enter the code received on your registered mobile number.
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading || otpValue.length !== OTP_LENGTH}
-                className="mt-7 flex w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {loading ? (
-                  <>
-                    <FiLoader className="animate-spin" size={18} />
-                    Verifying...
-                  </>
-                ) : (
-                  <>
-                    Verify and create account
-                    <FiCheck size={18} />
-                  </>
-                )}
-              </button>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5">
                 <button
-                  type="button"
-                  onClick={goBack}
-                  className="flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-purple-700"
+                  type="submit"
+                  disabled={loading || otpValue.length !== OTP_LENGTH}
+                  className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-600 px-5 text-sm font-bold text-white shadow-lg shadow-violet-600/20 transition disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <FiArrowLeft size={16} />
-                  Edit details
-                </button>
-
-                <button
-                  type="button"
-                  onClick={resendOtp}
-                  disabled={countdown > 0 || resending || loading}
-                  className="flex items-center gap-2 text-sm font-semibold text-purple-700 transition hover:text-purple-900 disabled:cursor-not-allowed disabled:text-gray-400"
-                >
-                  {resending ? (
-                    <FiLoader className="animate-spin" size={16} />
+                  {loading ? (
+                    <>
+                      <FiLoader className="animate-spin" size={17} />
+                      Verifying...
+                    </>
                   ) : (
-                    <FiRefreshCw size={16} />
+                    <>
+                      Verify and create account
+                      <FiCheck size={17} />
+                    </>
                   )}
-
-                  {resending
-                    ? "Sending..."
-                    : countdown > 0
-                      ? `Resend in ${countdown}s`
-                      : "Resend code"}
                 </button>
-              </div>
-            </div>
 
-            <div className="rounded-xl border border-green-100 bg-green-50 p-4">
-              <div className="flex items-center gap-2 text-sm font-semibold text-green-800">
-                <FiShield size={17} />
-                Secure verification
-              </div>
-              <p className="mt-1 text-xs leading-5 text-green-700">
-                Your account request will be submitted after successful OTP
-                verification.
-              </p>
-            </div>
-          </form>
-        )}
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                  <button
+                    type="button"
+                    onClick={goBack}
+                    className="flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-violet-700"
+                  >
+                    <FiArrowLeft size={15} />
+                    Edit details
+                  </button>
 
-        {/* Footer */}
-        <footer className="mt-8 pb-4 text-center">
-          {step === 1 && (
-            <p className="mb-4 text-sm text-gray-600">
-              Already have an account?{" "}
-              <a
-                href="/login"
-                className="font-semibold text-purple-700 hover:underline"
-              >
-                Log in
-              </a>
-            </p>
-          )}
+                  <button
+                    type="button"
+                    onClick={resendOtp}
+                    disabled={countdown > 0 || resending || loading}
+                    className="flex items-center gap-2 text-xs font-bold text-violet-700 hover:text-violet-900 disabled:text-slate-400"
+                  >
+                    {resending ? (
+                      <FiLoader className="animate-spin" size={15} />
+                    ) : (
+                      <FiRefreshCw size={15} />
+                    )}
 
-          <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
-            <FiShield size={13} />
-            <span>Powered by Digital Paaji</span>
+                    {resending
+                      ? "Sending..."
+                      : countdown > 0
+                        ? `Resend code in ${countdown}s`
+                        : "Resend code"}
+                  </button>
+                </div>
+
+                <div className="mt-4 flex items-center justify-center gap-2 text-[10px] text-slate-400">
+                  <FiLock size={13} />
+                  Your verification code is private and secure.
+                </div>
+              </form>
+            )}
           </div>
-        </footer>
+
+          {/* FOOTER */}
+          <footer className="mx-auto w-full max-w-2xl shrink-0 pb-2 pt-1 text-center text-[10px] text-slate-400">
+            <div className="flex items-center justify-center gap-2">
+              <FiShield size={12} />
+              <span>Powered by Digital Paaji</span>
+              <span>•</span>
+              <span>Secure account registration</span>
+            </div>
+          </footer>
+        </section>
       </div>
 
-      {/* Success popup */}
+      {/* SUCCESS MODAL */}
       {showSuccessModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 px-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 px-4 py-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="success-title"
           aria-describedby="success-desc"
         >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="h-2 bg-purple-700" />
+          <div className="my-auto w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="h-1.5 bg-gradient-to-r from-violet-600 to-indigo-500" />
 
-            <div className="p-7 text-center sm:p-8">
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
-                <FiCheckCircle size={34} />
+            <div className="p-6 text-center sm:p-8">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <FiCheckCircle size={32} />
+              </div>
+
+              <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                <FiCheckCircle size={13} />
+                Verification complete
               </div>
 
               <h2
                 id="success-title"
-                className="text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl"
+                className="mt-3 text-2xl font-bold tracking-tight text-slate-900"
               >
-                Mobile number verified
+                You’re all set!
               </h2>
 
               <p
                 id="success-desc"
-                className="mt-3 text-sm leading-6 text-gray-600"
+                className="mt-3 text-sm leading-6 text-slate-500"
               >
-                Your account is being reviewed. We will send an email to{" "}
-                <span className="break-all font-semibold text-gray-900">
+                Your mobile number has been verified. Your account request is
+                now under review. We’ll send an update to{" "}
+                <span className="break-all font-bold text-slate-800">
                   {formData.email}
                 </span>{" "}
-                as soon as it is approved.
+                once it is approved.
               </p>
 
-              <div className="mt-6 space-y-3 rounded-xl bg-purple-50 p-4 text-left">
+              <div className="mt-5 space-y-3 rounded-xl bg-slate-50 p-4 text-left">
                 <div className="flex items-start gap-3">
-                  <FiClock
-                    className="mt-0.5 shrink-0 text-purple-700"
-                    size={18}
-                  />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
+                    <FiClock size={16} />
+                  </span>
+
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">
-                      Review in progress
+                    <p className="text-xs font-bold text-slate-800">
+                      Account review in progress
                     </p>
-                    <p className="text-xs leading-5 text-gray-600">
-                      This usually takes a short while. You can log in after
-                      approval.
+                    <p className="mt-1 text-[10px] leading-4 text-slate-500">
+                      You can sign in after your account request is approved.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <FiMail
-                    className="mt-0.5 shrink-0 text-purple-700"
-                    size={18}
-                  />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700">
+                    <FiMail size={16} />
+                  </span>
+
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">
-                      Check your inbox
+                    <p className="text-xs font-bold text-slate-800">
+                      Watch your inbox
                     </p>
-                    <p className="text-xs leading-5 text-gray-600">
-                      If you do not see our email, look in your spam folder.
+                    <p className="mt-1 text-[10px] leading-4 text-slate-500">
+                      Check your spam folder too if you don’t see our email.
                     </p>
                   </div>
                 </div>
@@ -902,10 +900,10 @@ const RegisterPage = () => {
                 type="button"
                 onClick={goToLogin}
                 autoFocus
-                className="mt-7 flex w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-purple-800 focus:outline-none focus:ring-4 focus:ring-purple-200"
+                className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 to-indigo-600 px-5 text-sm font-bold text-white shadow-lg shadow-violet-600/20 transition hover:from-violet-800 hover:to-indigo-700"
               >
-                Go to login
-                <FiArrowRight size={18} />
+                Go to sign in
+                <FiArrowRight size={17} />
               </button>
             </div>
           </div>

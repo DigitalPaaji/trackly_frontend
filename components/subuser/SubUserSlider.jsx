@@ -30,6 +30,7 @@ import { GrTableAdd } from "react-icons/gr";
 import { AiOutlineFolderView } from "react-icons/ai";
 import { MdUpcoming } from "react-icons/md";
 import { RiChatFollowUpFill } from "react-icons/ri";
+import { SiProtodotio } from "react-icons/si";
 
 
 
@@ -74,6 +75,11 @@ const SubUserSlider = () => {
           name: "Followups",
           icon: RiChatFollowUpFill,
           path: "/sub_user/followups",
+        },
+          {
+          name: "My Task",
+          icon: SiProtodotio,
+          path: "/sub_user/task",
         },
         
          

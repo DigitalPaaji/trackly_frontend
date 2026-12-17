@@ -29,6 +29,8 @@ import { GrTableAdd } from "react-icons/gr";
 import { AiOutlineFolderView } from "react-icons/ai";
 import { MdUpcoming } from "react-icons/md";
 import { FaWpforms } from "react-icons/fa6";
+import { SiProtodotio } from "react-icons/si";
+import { RiChatFollowUpFill } from "react-icons/ri";
 
 
 
@@ -72,9 +74,15 @@ const AdminSidebar = () => {
         },
          {
           name: "Follow ups",
-          icon: FaUserFriends,
+          icon: RiChatFollowUpFill,
           path: "/admin/followups",
         },
+        {
+          name: "My Tasks",
+          icon: SiProtodotio,
+          path: "/admin/task",
+        },
+
     
       ],
     },

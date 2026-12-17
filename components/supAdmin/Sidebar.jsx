@@ -28,6 +28,7 @@ import { FaUserCircle, FaUserFriends } from "react-icons/fa";
 import { IoIosPricetags, IoMdPersonAdd } from "react-icons/io";
 import { GrUserAdmin } from "react-icons/gr";
 import { BiSolidPackage } from "react-icons/bi";
+import { SiProtodotio } from "react-icons/si";
 
  
 
@@ -84,6 +85,19 @@ const Sidebar = () => {
           path: "/super-admin/package/admin",
         },
        
+       
+    
+      ],
+    },
+      {
+      title: "Task",
+      items: [
+        {
+          name: "My Task",
+          icon: SiProtodotio,
+          path: "/super-admin/task",
+        },
+        
        
     
       ],

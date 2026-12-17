@@ -235,7 +235,7 @@ const Page = () => {
 
   if (loading && !dashboard) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50  flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="mt-4 text-gray-500">Loading dashboard...</p>
@@ -245,12 +245,12 @@ const Page = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4 md:p-6 space-y-6">
+    <div className="min-h-screen bg-gray-50  p-4 md:p-6 space-y-6">
 
       {/* HEADER */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900 ">
             Super Admin Dashboard
           </h1>
           <p className="text-sm text-gray-500 mt-1">
@@ -260,7 +260,7 @@ const Page = () => {
 
         <button
           onClick={fetchDashboardData}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white  border border-gray-200  text-gray-700  hover:bg-gray-100  transition"
         >
           <FiRefreshCw />
           Refresh Dashboard
@@ -345,7 +345,7 @@ const Page = () => {
       {/* STATISTICS */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+          <h2 className="text-lg font-bold text-gray-900 ">
             Business Overview
           </h2>
           <span className="text-xs text-gray-500">All channel data</span>
@@ -355,15 +355,15 @@ const Page = () => {
           {statCards.map((item, index) => (
             <div
               key={index}
-              className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 shadow-sm hover:shadow-md transition"
+              className="bg-white  border border-gray-100  rounded-2xl p-4 shadow-sm hover:shadow-md transition"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400 truncate">
+                  <p className="text-xs md:text-sm text-gray-500  truncate">
                     {item.title}
                   </p>
 
-                  <h3 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mt-2">
+                  <h3 className="text-xl md:text-2xl font-bold text-gray-900  mt-2">
                     {item.value}
                   </h3>
                 </div>
@@ -379,42 +379,42 @@ const Page = () => {
 
       {/* USER STATUS */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+        <div className="bg-white  rounded-2xl p-5 border border-gray-100 ">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-green-100 text-green-600 flex items-center justify-center text-xl">
               <FiCheckCircle />
             </div>
             <div>
               <p className="text-sm text-gray-500">Accepted Users</p>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h3 className="text-2xl font-bold text-gray-900 ">
                 {stats.acceptedUsers || 0}
               </h3>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+        <div className="bg-white  rounded-2xl p-5 border border-gray-100 ">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-red-100 text-red-600 flex items-center justify-center text-xl">
               <FiXCircle />
             </div>
             <div>
               <p className="text-sm text-gray-500">Rejected Users</p>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h3 className="text-2xl font-bold text-gray-900 ">
                 {stats.rejectedUsers || 0}
               </h3>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
+        <div className="bg-white  rounded-2xl p-5 border border-gray-100 ">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center text-xl">
               <FiClock />
             </div>
             <div>
               <p className="text-sm text-gray-500">Active Users</p>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h3 className="text-2xl font-bold text-gray-900 ">
                 {stats.activeUsers || 0}
               </h3>
             </div>
@@ -426,8 +426,8 @@ const Page = () => {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
         {/* MONTHLY LEADS */}
-        <div className="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
-          <h3 className="font-bold text-gray-900 dark:text-white mb-5">
+        <div className="bg-white  rounded-2xl p-5 border border-gray-100 ">
+          <h3 className="font-bold text-gray-900  mb-5">
             Monthly Leads & Followups
           </h3>
 
@@ -442,7 +442,7 @@ const Page = () => {
             </span>
           </div>
 
-          <div className="h-56 flex items-end gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+          <div className="h-56 flex items-end gap-2 border-b border-gray-200  overflow-x-auto">
             {(charts.monthlyLeads?.labels || []).map((month, index) => {
               const lead = charts.monthlyLeads?.data?.[index] || 0;
               const followup = charts.monthlyFollowups?.data?.[index] || 0;
@@ -481,8 +481,8 @@ const Page = () => {
         </div>
 
         {/* LEADS BY STATUS */}
-        <div className="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
-          <h3 className="font-bold text-gray-900 dark:text-white mb-5">
+        <div className="bg-white  rounded-2xl p-5 border border-gray-100 ">
+          <h3 className="font-bold text-gray-900  mb-5">
             Leads By Status
           </h3>
 
@@ -495,15 +495,15 @@ const Page = () => {
               return (
                 <div key={status}>
                   <div className="flex justify-between mb-2">
-                    <span className="capitalize text-sm text-gray-600 dark:text-gray-300">
+                    <span className="capitalize text-sm text-gray-600 ">
                       {status}
                     </span>
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                    <span className="text-sm font-semibold text-gray-900 ">
                       {count}
                     </span>
                   </div>
 
-                  <div className="h-2.5 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div className="h-2.5 bg-gray-100  rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full ${statusColors[status] || "bg-blue-500"}`}
                       style={{ width: `${percentage}%` }}
@@ -518,8 +518,8 @@ const Page = () => {
       </div>
 
       {/* USERS BY ROLE */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-100 dark:border-gray-800">
-        <h3 className="font-bold text-gray-900 dark:text-white mb-5">
+      <div className="bg-white  rounded-2xl p-5 border border-gray-100 ">
+        <h3 className="font-bold text-gray-900  mb-5">
           Users By Role
         </h3>
 
@@ -530,12 +530,12 @@ const Page = () => {
             return (
               <div
                 key={role}
-                className="rounded-xl bg-gray-50 dark:bg-gray-800 p-4 text-center"
+                className="rounded-xl bg-gray-50  p-4 text-center"
               >
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500 ">
                   {role}
                 </p>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mt-2">
+                <h3 className="text-2xl font-bold text-gray-900  mt-2">
                   {count}
                 </h3>
               </div>
@@ -545,16 +545,16 @@ const Page = () => {
       </div>
 
       {/* RECENT USERS */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 dark:border-gray-800">
-          <h3 className="font-bold text-gray-900 dark:text-white">
+      <div className="bg-white  rounded-2xl border border-gray-100  overflow-hidden">
+        <div className="p-5 border-b border-gray-100 ">
+          <h3 className="font-bold text-gray-900 ">
             Recent Users
           </h3>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-gray-50 dark:bg-gray-800 text-gray-500">
+            <thead className="bg-gray-50  text-gray-500">
               <tr>
                 <th className="p-4">User</th>
                 <th className="p-4">Role</th>
@@ -566,29 +566,29 @@ const Page = () => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-gray-100 ">
               {(dashboard?.recentUsers || []).map((user) => (
                 <tr key={user._id}>
                   <td className="p-4">
-                    <p className="font-semibold text-gray-900 dark:text-white">
+                    <p className="font-semibold text-gray-900 ">
                       {user.name}
                     </p>
                     <p className="text-xs text-gray-500">{user.email}</p>
                   </td>
 
-                  <td className="p-4 capitalize text-gray-600 dark:text-gray-300">
+                  <td className="p-4 capitalize text-gray-600 ">
                     {user.role}
                   </td>
 
-                  <td className="p-4 text-gray-600 dark:text-gray-300">
+                  <td className="p-4 text-gray-600 ">
                     {user.formCount || 0}
                   </td>
 
-                  <td className="p-4 text-gray-600 dark:text-gray-300">
+                  <td className="p-4 text-gray-600 ">
                     {user.fieldscount || 0}
                   </td>
 
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">
+                  <td className="p-4 font-semibold text-gray-900 ">
                     ₹{Number(user.wallet || 0).toLocaleString("en-IN")}
                   </td>
 
@@ -621,16 +621,16 @@ const Page = () => {
       </div>
 
       {/* RECENT LEADS */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 dark:border-gray-800">
-          <h3 className="font-bold text-gray-900 dark:text-white">
+      <div className="bg-white  rounded-2xl border border-gray-100  overflow-hidden">
+        <div className="p-5 border-b border-gray-100 ">
+          <h3 className="font-bold text-gray-900 ">
             Recent Leads
           </h3>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-gray-50 dark:bg-gray-800 text-gray-500">
+            <thead className="bg-gray-50  text-gray-500">
               <tr>
                 <th className="p-4">Lead Name</th>
                 <th className="p-4">Email</th>
@@ -640,10 +640,10 @@ const Page = () => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-gray-100 ">
               {(dashboard?.recentLeads || []).map((lead) => (
                 <tr key={lead._id}>
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">
+                  <td className="p-4 font-semibold text-gray-900 ">
                     {getLeadName(lead)}
                   </td>
 
@@ -682,16 +682,16 @@ const Page = () => {
       </div>
 
       {/* RECENT FOLLOWUPS */}
-      <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-        <div className="p-5 border-b border-gray-100 dark:border-gray-800">
-          <h3 className="font-bold text-gray-900 dark:text-white">
+      <div className="bg-white  rounded-2xl border border-gray-100  overflow-hidden">
+        <div className="p-5 border-b border-gray-100 ">
+          <h3 className="font-bold text-gray-900 ">
             Recent Followups
           </h3>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-gray-50 dark:bg-gray-800 text-gray-500">
+            <thead className="bg-gray-50  text-gray-500">
               <tr>
                 <th className="p-4">Lead</th>
                 <th className="p-4">Email</th>
@@ -701,10 +701,10 @@ const Page = () => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody className="divide-y divide-gray-100 ">
               {(dashboard?.recentFollowups || []).map((followup) => (
                 <tr key={followup._id}>
-                  <td className="p-4 font-semibold text-gray-900 dark:text-white">
+                  <td className="p-4 font-semibold text-gray-900 ">
                     {getLeadName(followup.lead_id)}
                   </td>
 
@@ -712,7 +712,7 @@ const Page = () => {
                     {getLeadEmail(followup.lead_id)}
                   </td>
 
-                  <td className="p-4 text-gray-600 dark:text-gray-300 max-w-xs truncate">
+                  <td className="p-4 text-gray-600  max-w-xs truncate">
                     {followup.note}
                   </td>
 

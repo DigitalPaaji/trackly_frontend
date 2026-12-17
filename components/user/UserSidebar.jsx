@@ -23,6 +23,7 @@ import { RemoveUser } from "../Store/userStor/UserSlice";
 import { FaFileWaveform } from "react-icons/fa6";
 import { RiChatFollowUpFill } from "react-icons/ri";
 import { MdLeaderboard } from "react-icons/md";
+import { SiGoogleadsense, SiProtodotio } from "react-icons/si";
 
 // Change names and paths to match your user pages
 const menuGroups = [
@@ -32,9 +33,9 @@ const menuGroups = [
       { name: "Dashboard", icon: FiGrid, path: "/user" },
       { name: "My Form", icon: FaFileWaveform , path: "/user/form" },
       { name: "Create Leads", icon: IoIosPricetags, path: "/user/create_leads" },
-      { name: "All Leads", icon: IoIosPricetags, path: "/user/All_leads" },
+      { name: "All Leads", icon: SiGoogleadsense, path: "/user/All_leads" },
       { name: "Follow ups ", icon: MdLeaderboard, path: "/user/followups" },
-      // { name: "Settings", icon: FiSettings, path: "/user/settings" },
+      { name: "My Task", icon: SiProtodotio, path: "/user/task" },
     ],
   },
 ];
